@@ -208,7 +208,7 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 - `StickyPhone` renders an **`<iframe>`** (390 × 844 CSS px, scaled down to fit the viewport height) of the step's route with **`?demo=<preset>`** added. At 390px wide the app renders full-screen inside the iframe; the frame bypass isn't needed there.
 - **Only one live iframe at a time.** All iframes share the origin's `localStorage`, so several would interfere. Swap the single iframe's `src` as steps change (IntersectionObserver on each `WalkStep`, threshold about 0.6).
 - **Isolate pitch state from the real demo.** Add an optional namespace to the mock store and the viewer session:
-  - `lib/data/store.ts` → storage key `outbid:mock-db:v4` becomes `outbid:mock-db:v4:pitch` when `sessionStorage["outbid:ns"] === "pitch"`. Do the same for `lib/session.ts` (`outbid:viewer:v1`).
+  - `lib/data/store.ts` → storage key `outbid:mock-db:v5` becomes `outbid:mock-db:v5:pitch` when `sessionStorage["outbid:ns"] === "pitch"`. Do the same for `lib/session.ts` (`outbid:viewer:v1`).
   - A `?demo=` param sets that sessionStorage flag. sessionStorage is per iframe browsing context, so clicking around inside the pitch phone never touches someone's `/demo` state.
 - **Presets** (`lib/demo-presets.ts`): one function per preset, run once when `?demo=` is present (before the first data read). Each starts from a **fresh seed** (`resetDB()` in the pitch namespace), then:
 

@@ -135,21 +135,23 @@ export function buildSeed(now: Date = new Date()): DB {
     phone: string,
     address: string | null,
     referredBy: string,
+    logoPath: string | null = null,
   ): Business => ({
     id,
     createdAt: created,
     auctionId,
     name,
-    logoPath: null,
+    logoPath,
     phone,
     address,
     dashboardToken: token,
     referredByStudentId: referredBy,
   });
   const businesses: Business[] = [
-    // The two businesses the demo story follows are real (chosen by the team, Nov 30); no address on file.
-    business("biz-tennis", "Brad Gilbert Tennis Nation", DEMO.businessToken, "(415) 555-0142", null, "stu-olivia"),
-    business("biz-gotts", "Gott's Roadside", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia"),
+    // The two businesses the demo story follows are real (chosen by the team, Nov 30), with their own
+    // logos (public/businesses/); no address on file.
+    business("biz-tennis", "Brad Gilbert Tennis Nation", DEMO.businessToken, "(415) 555-0142", null, "stu-olivia", "/businesses/tennis-nation.png"),
+    business("biz-gotts", "Gott's Roadside", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia", "/businesses/gotts-roadside.png"),
     // Fictional background businesses.
     business("biz-redwood", "Redwood Slice Co.", "biz_demo_redwood_5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b", "(415) 555-0145", "12 Magnolia Ave, Larkspur, CA 94939", "stu-noah"),
     business("biz-bluefin", "Blue Fin Burger Bar", DEMO.passBusinessToken, "(415) 555-0163", "6 Harbor Way, Corte Madera, CA 94925", "stu-alvarez"),

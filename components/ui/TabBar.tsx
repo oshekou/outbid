@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartNoAxesColumn, Tag, UsersRound } from "lucide-react";
+import { useUnreadAlerts } from "@/components/app/StudentAlerts";
 import { cn } from "@/lib/cn";
 
 /** Bottom tab bar for student and bidder views: Items, Leaderboard, Me. */
 export function TabBar({ auctionSlug, active }: { auctionSlug: string; active?: "items" | "leaderboard" | "me" }) {
   const pathname = usePathname();
+  const unread = useUnreadAlerts();
   const base = `/a/${auctionSlug}`;
   const tabs = [
     { key: "items", label: "Items", href: base, icon: Tag },
@@ -38,8 +40,16 @@ export function TabBar({ auctionSlug, active }: { auctionSlug: string; active?: 
                   on ? "text-teal-500" : "text-ink-500 hover:text-navy-800",
                 )}
               >
-                <Icon className="size-6" strokeWidth={on ? 2.25 : 1.75} aria-hidden="true" />
+                <span className="relative">
+                  <Icon className="size-6" strokeWidth={on ? 2.25 : 1.75} aria-hidden="true" />
+                  {key === "me" && unread > 0 ? (
+                    <span className="absolute -top-1.5 -right-2.5 grid h-5 min-w-5 place-items-center rounded-full bg-lime-400 px-1 text-[0.7rem] font-extrabold text-navy-900">
+                      {unread}
+                    </span>
+                  ) : null}
+                </span>
                 {label}
+                {key === "me" && unread > 0 ? <span className="sr-only">, {unread} new</span> : null}
               </Link>
             </li>
           );

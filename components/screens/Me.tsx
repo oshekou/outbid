@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, Gavel, GraduationCap, QrCode, Ticket, TrendingDown } from "lucide-react";
+import { useEffect } from "react";
+import { BellRing, Crown, Gavel, GraduationCap, QrCode, Ticket, TrendingDown } from "lucide-react";
 import { NotFound, ScreenSkeleton } from "@/components/app/States";
 import { ItemArt } from "@/components/app/ItemArt";
 import {
@@ -22,9 +23,9 @@ import {
   TabBar,
   TabBarSpacer,
 } from "@/components/ui";
-import { getBidder, getItem, getStudentSummary, listBidderActivity } from "@/lib/data";
+import { getBidder, getItem, getStudentSummary, listBidderActivity, listStudentAlerts, listStudentAsks, markStudentAlertsRead } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
-import { money } from "@/lib/format";
+import { money, plural, timeAgo } from "@/lib/format";
 import { clearViewer, useViewer } from "@/lib/session";
 import type { Item } from "@/lib/types";
 import { Screen, useAuction, useRouteParams } from "./shared";
@@ -50,7 +51,18 @@ export function Me() {
     [activity],
   );
 
-  if ([auction, summary, bidder, activity, wonItems].some((x) => x === undefined)) return <ScreenSkeleton />;
+  const alerts = useData(async () => (viewer.studentId ? listStudentAlerts(viewer.studentId) : []), [viewer.studentId]);
+  const asks = useData(async () => (viewer.studentId ? listStudentAsks(viewer.studentId) : []), [viewer.studentId]);
+  const unread = alerts?.filter((a) => !a.read) ?? [];
+
+  // Show "New" for a moment, then mark the alerts as seen.
+  useEffect(() => {
+    if (!viewer.studentId || unread.length === 0) return;
+    const t = setTimeout(() => markStudentAlertsRead(viewer.studentId!), 4000);
+    return () => clearTimeout(t);
+  }, [viewer.studentId, unread.length]);
+
+  if ([auction, summary, bidder, activity, wonItems, alerts, asks].some((x) => x === undefined)) return <ScreenSkeleton />;
   if (!auction) return <NotFound what="auction" />;
 
   const name = summary?.student.displayName ?? bidder?.displayName;
@@ -106,24 +118,60 @@ export function Me() {
                 <span className="block text-sm text-white/75">Show your QR to a business</span>
               </span>
             </Link>
+            {unread.length > 0 ? (
+              <ul className="space-y-2" aria-label="New">
+                {unread.map((a) => (
+                  <li key={a.id} className="animate-fade-in flex items-start gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-3">
+                    <BellRing className="mt-0.5 size-5 shrink-0 text-green-700" aria-hidden="true" />
+                    <p className="text-[0.95rem] leading-snug text-navy-900">
+                      {a.kind === "student_donation" ? (
+                        <>
+                          <strong>{a.businessName}</strong> donated {a.itemTitle.toLowerCase()} because you asked. You get <strong>10 pts</strong> once the organizer approves it.
+                        </>
+                      ) : (
+                        <>
+                          <strong>{a.itemTitle}</strong> is approved and live: <strong>+10 pts</strong>, plus 1 for every bid.
+                        </>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <div>
-              <SectionLabel>Items I secured</SectionLabel>
-              {summary.items.length === 0 ? (
+              <SectionLabel aside={asks!.length ? `${plural(asks!.filter((x) => x.items.length).length, "donation")}` : undefined}>
+                My asks
+              </SectionLabel>
+              {asks!.length === 0 ? (
                 <Card className="px-5 py-6 text-center text-ink-500">
-                  No items yet. Each one is worth 10 points, plus 1 per bid.
+                  Nobody yet. Show your ask card to a business. You&apos;ll see it here the moment they donate: 10 points, plus 1 per bid.
                 </Card>
               ) : (
                 <ListCard>
-                  {summary.items.map((it) => (
-                    <ListRow
-                      key={it.id}
-                      href={`/a/${slug}/items/${it.id}`}
-                      leading={<ItemArt art={it.artIcon} photo={it.photoPath} className="size-12 rounded-xl" iconClassName="size-10 -right-1 -bottom-1" />}
-                      title={it.title}
-                      subtitle={`${STATUS[it.status]} · ${it.bidCount} bids`}
-                      trailing={<span className="font-display font-extrabold text-blue-600">{money(it.currentBidCents ?? it.startingBidCents)}</span>}
-                    />
-                  ))}
+                  {asks!.flatMap(({ business, items }) =>
+                    items.map((it) => {
+                      const isNew = unread.some((a) => a.itemId === it.id);
+                      return (
+                        <ListRow
+                          key={it.id}
+                          href={`/a/${slug}/items/${it.id}`}
+                          leading={<ItemArt art={it.artIcon} photo={it.photoPath} className="size-12 rounded-xl" iconClassName="size-10 -right-1 -bottom-1" />}
+                          title={
+                            <span className="flex items-center gap-2">
+                              <span className="truncate">{business.name}</span>
+                              {isNew ? (
+                                <span className="shrink-0 rounded-full bg-lime-400 px-2 py-0.5 font-sans text-[0.65rem] font-extrabold tracking-wider text-navy-900 uppercase">
+                                  New
+                                </span>
+                              ) : null}
+                            </span>
+                          }
+                          subtitle={`Donated ${it.title.toLowerCase()} · ${timeAgo(it.createdAt)} · ${STATUS[it.status]}${it.status === "pending" ? "" : `, ${plural(it.bidCount, "bid")}`}`}
+                          trailing={<span className="font-display font-extrabold text-blue-600">{money(it.currentBidCents ?? it.startingBidCents)}</span>}
+                        />
+                      );
+                    }),
+                  )}
                 </ListCard>
               )}
             </div>

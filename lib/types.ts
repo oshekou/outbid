@@ -163,7 +163,16 @@ export type Redemption = Row & {
   redeemedAt: ISODate;
 };
 
-export type NotificationKind = "verify_code" | "outbid" | "won_pay" | "paid_pass" | "business_dashboard";
+export type NotificationKind =
+  | "verify_code"
+  | "outbid"
+  | "won_pay"
+  | "paid_pass"
+  | "business_dashboard"
+  /** In-app, to a student: a business they asked has donated (feedback: students want to know it worked). */
+  | "student_donation"
+  /** In-app, to a student: the organizer approved their item and bidding is open. */
+  | "student_item_live";
 
 export type Notification = Row & {
   kind: NotificationKind;
@@ -171,6 +180,8 @@ export type Notification = Row & {
   payload: Record<string, unknown>;
   status: "queued" | "sent" | "failed";
   sentAt: ISODate | null;
+  /** In-app notifications: when the recipient saw it. */
+  readAt?: ISODate | null;
 };
 
 /** Search result shape for the charity picker (matches what we'll map from Every.org). */

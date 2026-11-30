@@ -64,7 +64,7 @@ export function StatTile({
       <div className="font-display text-[1.7rem] leading-tight font-extrabold tracking-[-0.03em] text-blue-600">
         {value}
       </div>
-      <div className="truncate text-sm text-ink-500">{label}</div>
+      <div className="text-sm leading-tight text-ink-500">{label}</div>
     </Card>
   );
 }

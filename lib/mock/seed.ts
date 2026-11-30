@@ -438,7 +438,28 @@ export function buildSeed(now: Date = new Date()): DB {
     itemViews,
     wins,
     redemptions: [],
-    notifications: [],
+    notifications: [
+      {
+        id: "ntf-olivia-redwood",
+        createdAt: iso(t - 9 * DAY),
+        kind: "student_donation",
+        to: "stu-olivia",
+        payload: { businessName: "Redwood Slice Co.", itemTitle: "Pizza party for 10", itemId: DEMO.postItemId, auctionId },
+        status: "sent",
+        sentAt: iso(t - 9 * DAY),
+        readAt: iso(t - 9 * DAY),
+      },
+      {
+        id: "ntf-olivia-bluefin",
+        createdAt: iso(t - 8 * DAY),
+        kind: "student_donation",
+        to: "stu-olivia",
+        payload: { businessName: "Blue Fin Burger Bar", itemTitle: "Dinner for 4", itemId: DEMO.bidItemId, auctionId },
+        status: "sent",
+        sentAt: iso(t - 8 * DAY),
+        readAt: iso(t - 8 * DAY),
+      },
+    ],
   };
 }
 

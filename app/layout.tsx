@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { DeviceFrame } from "@/components/app/DeviceFrame";
+import { StudentAlerts } from "@/components/app/StudentAlerts";
 import { ToastProvider } from "@/components/app/Toast";
+import { Suspense } from "react";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,7 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full antialiased`}>
       <body className="min-h-full">
         <DeviceFrame>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <Suspense fallback={null}>
+              <StudentAlerts />
+            </Suspense>
+          </ToastProvider>
         </DeviceFrame>
       </body>
     </html>

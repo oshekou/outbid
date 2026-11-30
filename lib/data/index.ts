@@ -263,6 +263,18 @@ export async function donateItem(
       leadingBidderId: null,
     };
     db.items.push(item);
+    if (studentId) {
+      db.notifications.push({
+        id: newId("ntf"),
+        createdAt: nowISO(),
+        kind: "student_donation",
+        to: studentId,
+        payload: { businessName: business.name, itemTitle: item.title, itemId: item.id, auctionId },
+        status: "sent",
+        sentAt: nowISO(),
+        readAt: null,
+      });
+    }
     return { business: { ...business }, item: { ...item } };
   });
 }
@@ -271,8 +283,22 @@ export async function donateItem(
 export async function reviewItem(itemId: string, approve: boolean): Promise<Item> {
   return mutate((db) => {
     const it = must(db.items.find((i) => i.id === itemId), "Item");
-    if (approve) it.status = "live";
-    else db.items.splice(db.items.indexOf(it), 1);
+    if (approve) {
+      it.status = "live";
+      const biz = db.businesses.find((b) => b.id === it.businessId);
+      if (it.studentId) {
+        db.notifications.push({
+          id: newId("ntf"),
+          createdAt: nowISO(),
+          kind: "student_item_live",
+          to: it.studentId,
+          payload: { businessName: biz?.name ?? "", itemTitle: it.title, itemId: it.id, auctionId: it.auctionId },
+          status: "sent",
+          sentAt: nowISO(),
+          readAt: null,
+        });
+      }
+    } else db.items.splice(db.items.indexOf(it), 1);
     return { ...it };
   });
 }
@@ -781,4 +807,55 @@ export async function listWins(auctionId: string) {
     .map((w) => ({ win: w, item: db.items.find((i) => i.id === w.itemId)! }))
     .filter((x) => x.item && x.item.auctionId === auctionId)
     .map((x) => ({ ...x, bidderName: db.bidders.find((b) => b.id === x.win.bidderId)?.displayName ?? "Winner" }));
+}
+
+// ── Student alerts and asks ──────────────────────────────────────────────
+
+export type StudentAlert = {
+  id: string;
+  kind: "student_donation" | "student_item_live";
+  createdAt: string;
+  read: boolean;
+  businessName: string;
+  itemTitle: string;
+  itemId: string;
+};
+
+/** In-app alerts for a student, newest first. */
+export async function listStudentAlerts(studentId: string): Promise<StudentAlert[]> {
+  return getDB()
+    .notifications.filter((n) => n.to === studentId && (n.kind === "student_donation" || n.kind === "student_item_live"))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((n) => ({
+      id: n.id,
+      kind: n.kind as StudentAlert["kind"],
+      createdAt: n.createdAt,
+      read: !!n.readAt,
+      businessName: String(n.payload.businessName ?? ""),
+      itemTitle: String(n.payload.itemTitle ?? ""),
+      itemId: String(n.payload.itemId ?? ""),
+    }));
+}
+
+export async function markStudentAlertsRead(studentId: string) {
+  const unread = getDB().notifications.some((n) => n.to === studentId && n.kind.startsWith("student_") && !n.readAt);
+  if (!unread) return;
+  mutate((db) => {
+    const at = nowISO();
+    for (const n of db.notifications) if (n.to === studentId && n.kind.startsWith("student_") && !n.readAt) n.readAt = at;
+  });
+}
+
+/** Every business that donated because this student asked, with the items credited to them. */
+export async function listStudentAsks(studentId: string) {
+  const db = getDB();
+  const mine = db.items.filter((i) => i.studentId === studentId);
+  const bizIds = [...new Set(mine.map((i) => i.businessId))];
+  return bizIds
+    .map((id) => ({
+      business: db.businesses.find((b) => b.id === id)!,
+      items: mine.filter((i) => i.businessId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    }))
+    .filter((x) => x.business)
+    .sort((a, b) => b.items[0]!.createdAt.localeCompare(a.items[0]!.createdAt));
 }

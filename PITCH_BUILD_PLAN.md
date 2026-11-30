@@ -192,3 +192,24 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 5. **Are the numbers in the mockups (430 families, 6.2k followers) real?** If not, what are the real ones?
 6. **Photo consent:** can any photos with students in them be shown publicly?
 7. **Pitch date and the device you'll present on**, so we can test on the real setup.
+
+---
+
+## 7. Collected content (answers from the team)
+
+### Testing: who gave feedback
+- Showed the prototype to **my cousin, my brother** (both younger students) and **my dad**; later talked it through with **my parents**.
+
+### Feedback → what it changed
+
+| # | Who | What they said | What we changed | Status |
+|---|---|---|---|---|
+| 1 | Dad, then parents | Bidding is straightforward, but people may bid to **support a kid**, not for the item. "We might not care about some items, or want to go to a certain restaurant, but we'd care about supporting the kid behind it." | Every item shows the student who secured it; new **"By student"** view; a filter for one student; a **"Support a student"** card on each item | **Built** (Nov 30) |
+| 2 | Cousin and brother | Showing up at a business with a QR code feels doable, but owners need **more than "doing good"** to say yes | Business landing page lists what they get (posts with their logo, a views dashboard, one-scan redemption, reach, $0 cost) | Was already in the mockup; feedback **confirmed** it |
+| 3 | Cousin and brother | Walking into a restaurant and asking feels **intimidating**: people around you are listening and it's easy to forget what to say. Students need to see **what's in it for them** | *Proposed:* stronger ask card (cheat sheet, tips) and more "why it matters" on the QR landing page | To decide |
+| 4 | Cousin and brother | The student who asked would want to **know when the store actually donated** | *Proposed:* notify the student when a business donates from their QR | To decide |
+| 5 | Team | Winners pay the charity **directly through Every.org**; Outbid never touches the money. The partner webhook closes the loop: payment confirmed → prize pass unlocked → business redeems | Core design (`BUILD_PLAN.md` §1, §9) | Designed; Phase 3 builds the live integration |
+| 6 | Team | **Student privacy**: first name + last initial, or first name only | Join form already accepts either; nothing else about students is collected | Built |
+
+### Background worth mentioning
+- The team has **prior experience with the Every.org platform** from a previous product, **Netty Miracles**. That's why paying the charity directly was a realistic choice, not a guess.

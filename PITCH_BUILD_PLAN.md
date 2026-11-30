@@ -225,6 +225,12 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 2. **Leadership: the app's job is to give students a framework and confidence, not to do the pitch for them.** We thought businesses would just understand why to get involved, and that the hardest part would be building the app. The hardest part is getting teens to want to do charitable fundraising, and making walking into a business less intimidating. "It's not as easy as giving them a QR code and walking out the door." Students need to give a short pitch, and the website has to back it up. Working **in pairs** breaks down the intimidation; the materials in front of them (cheat sheet, landing page) help them pitch properly. *Suggested as the lead insight.*
 3. **Systems: partner on the money instead of touching it.** We used to think fundraising meant handling money. We realized we could partner with Every.org so the money goes straight to the charity. Making that step seamless made it much easier for people to go out and raise money.
 
+### Section 4: Impact and what comes next (team's words, Nov 30)
+- **Already shifted:** verbal commitments from a number of local businesses to donate to the silent auction (exact count to confirm); students are very excited to take part.
+- **Next step 1: field test.** Students go to a local business and test the real flow: the pitch, the QR scan, the business registering and donating an item.
+- **Next step 2: go live with payments.** Wire up bidding so winners pay through Every.org (Phase 2 live bidding + Phase 3 Every.org in `BUILD_PLAN.md`). Wording: people bid in Outbid; the winner pays the charity directly on Every.org.
+- **Later:** "support a student" donation (idea D); support for asking in pairs.
+
 ### Numbers
 - **Branson: 423 students** (confirmed by the team). Shown to businesses as "423 Branson students".
 - **@bransonschool Instagram: 3,167 followers** (confirmed by the team).

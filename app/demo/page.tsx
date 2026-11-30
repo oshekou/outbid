@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { ScreenSkeleton } from "@/components/app/States";
-import { Demo } from "@/components/screens/Demo";
+import { DemoTour } from "@/components/tour/DemoTour";
 
-export const metadata = { title: "Demo" };
+export const metadata = { title: "Demo story" };
 
 export default function Page() {
   return (
-    <Suspense fallback={<ScreenSkeleton />}>
-      <Demo />
+    <Suspense fallback={<div className="fullpage-root h-dvh bg-surface" />}>
+      <DemoTour />
     </Suspense>
   );
 }

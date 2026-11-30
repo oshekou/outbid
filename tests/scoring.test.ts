@@ -10,8 +10,8 @@ const pts = (id: string) => scores.find((s) => s.studentId === id)!.points;
 
 describe("student scores", () => {
   it("counts approved items and the bids on them", () => {
-    // Olivia secured pizza (9 bids) and dinner (9 bids).
-    expect(pts("stu-olivia")).toBe(2 * ITEM_POINTS + 18 * BID_POINTS);
+    // Olivia secured racquet stringing (5 bids) and the Gott's certificate (5 bids).
+    expect(pts("stu-olivia")).toBe(2 * ITEM_POINTS + 10 * BID_POINTS);
     // Maya: coffee, 4 bids.
     expect(pts("stu-maya")).toBe(ITEM_POINTS + 4 * BID_POINTS);
   });
@@ -34,7 +34,7 @@ describe("squad and team scores", () => {
     const sq = squadScores(seniors, db.squads, scores);
     const soccer = sq.find((s) => s.id === "sq-soccer")!;
     expect(soccer.members).toBe(2);
-    expect(soccer.perPerson).toBe((38 + 14) / 2);
+    expect(soccer.perPerson).toBe((30 + 14) / 2);
     const solo = sq.find((s) => s.isSolo)!;
     expect(solo.name).toBe("Solo seniors");
     expect(solo.members).toBe(1); // Leo
@@ -44,8 +44,8 @@ describe("squad and team scores", () => {
   it("ranks teams by points per person", () => {
     const t = teamScores(db.teams, scores);
     expect(t).toHaveLength(5);
-    // Seniors: Olivia 38 + Maya 14 + Dev 15 + Sam 16 + Leo 0 = 83 over 5.
-    expect(t.find((x) => x.id === "team-seniors")!.perPerson).toBe(16.6);
+    // Seniors: Olivia 30 + Maya 14 + Dev 15 + Sam 16 + Leo 0 = 75 over 5.
+    expect(t.find((x) => x.id === "team-seniors")!.perPerson).toBe(15);
     for (let i = 1; i < t.length; i++) expect(t[i - 1]!.perPerson).toBeGreaterThanOrEqual(t[i]!.perPerson);
   });
 });

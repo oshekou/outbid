@@ -2,25 +2,41 @@
 
 Running log against `BUILD_PLAN.md`. Newest at the top.
 
+## Demo story is now a guided tour (Nov 30)
+
+- `/demo` walks through the app page by page: the story and "Try it" hint on the left, the live,
+  usable screen in a phone on the right. 8 chapters, 19 steps, following the team's script: why a
+  silent auction, student setup (sign up, join your class, join Girls Soccer), teams securing
+  donations (QR + pitch + tips, the feedback loop), the business (good cause, value back), the bidder
+  (sign up, bid, win), students compete (leaderboards, donation pop-up, raised + views),
+  redeeming at Gott's Roadside, and what was raised. Arrow keys move; each step has its own link (`/demo#team`).
+- Each step sets up its own data first (viewer, bidding open or closed, a fresh donation, Jamie's
+  win, paid before redeem). On a phone, each step opens its screen full size instead; Back returns to it.
+- New screen: `/a/branson/raised` (total for the charity, paid so far, who took part, each class's share).
+- Student Me shows money raised by their items and how many people viewed them.
+- The old hub (view as + every screen) moved to `/demo/screens`.
+
 ## Demo story reordered + friend squads + bid alerts (Nov 30)
 
 - `/demo` now follows one prize in three acts: **student** (sign up and join your class,
   team up with up to 4 friends, pitch a business with the ask card) → **business** (scan the QR,
   sign up and donate, student gets the "they donated" alert) → **bidder** (sign up, bid on
-  Dinner for 4, student watches bids come in, win, pay the charity and get the pass, redeem at
-  Blue Fin). Organizer setup/approval, posts, dashboard, outbid and leaderboard moved to "More screens".
+  a $50 Gott's Roadside gift certificate, student watches bids come in, win, pay the charity and
+  get the pass, redeem at Gott's Roadside). Organizer setup/approval, posts, dashboard, outbid and leaderboard moved to "More screens".
 - Join is two steps: name + class, then "Team up" (join a squad, start one, or go solo).
   Squads cap at 5 (`MAX_SQUAD_SIZE`: you + 4 friends); full squads show "Full".
 - New `student_bid` alert on every bid for an item the student secured: a toast in the app and a
-  grouped line on Me ("2 new bids on Dinner for 4, now $160. +2 pts").
+  grouped line on Me ("2 new bids on $50 gift certificate, now $80. +2 pts").
 - Redeem reads `?code=` and looks the pass up straight away.
 - Tests: 19 passing (adds squad cap and bid alert).
 
-## Pitch website (L+D Expedition, rubric items 1–4)
+## Pitch deck (L+D Expedition, rubric items 1–4): built (Nov 30)
 
-**Planned, not built.** Full plan with all collected content: `PITCH_BUILD_PLAN.md`.
-A readable story page at `/pitch` that walks through 15 live app screens, with the
-testing feedback that changed each one. Start from its Appendix C prompt.
+7 slides at `/pitch`: title, challenge, how families bid, how students ask, lead insight,
+insights 2 and 3, what comes next. Live app screens sit in small phones; click one to use it.
+Arrow keys on a laptop; slides stack on a phone. Its demo data is separate from `/demo`.
+Details and the slide list: `PITCH_BUILD_PLAN.md` ("What's built"). Also renamed the organizer
+Ms. Okafor → Chris Mazzola (saved demo data key bumped to v3).
 
 App changes already made from testing feedback (Nov 30): student shown on every item
 and "By student" browsing; ask-card cheat sheet and tips; "Why it matters" / "How it works"
@@ -114,7 +130,10 @@ Live at https://outbid-eta.vercel.app (Vercel deploys this branch on every push)
   closing, redemption limits, join validation.
 
 ### Stubbed / decisions to review
-- **Businesses are fictional** (Redwood Slice Co., Blue Fin Burger Bar, …) per open question 8.
+- **The two story businesses are real** (Nov 30, the team's choice): **Gott's Roadside** ($50 gift
+  certificate: bid on, won and redeemed) and **Brad Gilbert Tennis Nation** (free racquet stringing:
+  dashboard and posts). No addresses on file; stringing retail value ($40) is a placeholder to confirm.
+  The other businesses (Redwood Slice Co., Blue Fin Burger Bar, …) are fictional background, per open question 8.
   The mockups' Gott's Roadside and Marin Joe's are real businesses, so they're not in the seed.
   Items have no photos; screens will use generated placeholder art + a logo tile until uploads exist.
 - **Charity list is placeholder.** EINs are `00-000000x`, not real. Phase 3 swaps in Every.org search.

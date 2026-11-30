@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { Coffee, Flower2, Guitar, Hamburger, Mountain, Pizza, Sailboat, Trophy, type LucideIcon } from "lucide-react";
+import { Coffee, Flower2, Gift, Guitar, Hamburger, Mountain, Pizza, Sailboat, Trophy, Volleyball, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { ItemArt as ArtKey } from "@/lib/types";
 
@@ -12,6 +12,8 @@ const ART: Record<ArtKey, { icon: LucideIcon; from: string; to: string }> = {
   flower: { icon: Flower2, from: "#1BAA85", to: "#84E81C" },
   bowling: { icon: Trophy, from: "#092B57", to: "#1BAA85" },
   sail: { icon: Sailboat, from: "#0767B3", to: "#84E81C" },
+  gift: { icon: Gift, from: "#0767B3", to: "#1BAA85" },
+  tennis: { icon: Volleyball, from: "#0E8479", to: "#84E81C" },
 };
 
 export function artIcon(key: ArtKey): LucideIcon {

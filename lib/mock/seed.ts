@@ -2,7 +2,7 @@
  * Phase 1 seed data. Reuse it for the Phase 2 seed script.
  *
  * Demo story (from the mockups): "Branson Fall Auction" for the SF-Marin Food Bank,
- * student Olivia S. (Class of 2027, Girls Soccer), approver Ms. Okafor, @bransonschool.
+ * student Olivia S. (Class of 2027, Girls Soccer), approver Chris Mazzola, @bransonschool.
  *
  * Businesses are made up (open question 8: don't use a real business's name or
  * logo without its permission). The mockups' numbers are illustrative; the counts
@@ -23,18 +23,20 @@ export const DEMO = {
   /** The student we follow through the story. */
   studentSlug: "olivia",
   studentId: "stu-olivia",
-  /** The bidder "you" are in the bidder views. Leads the dinner until Coach Daniels outbids. */
+  /** The bidder "you" are in the bidder views. Leads the Gott's certificate until Coach Daniels outbids. */
   bidderId: "bdr-jamie",
   /** Who outbids you in the demo (screen 10). */
   rivalBidderId: "bdr-daniels",
   /** Screen 09/10 item. */
-  bidItemId: "itm-dinner4",
+  bidItemId: "itm-gotts50",
   /** Screen 06/07/08 item. */
-  postItemId: "itm-pizza10",
-  /** Business dashboard for Redwood Slice Co. (screen 08). */
-  businessToken: "biz_demo_redwood_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b",
-  /** Business with the paid win, for scan & redeem (screen 14). */
-  redeemBusinessToken: "biz_demo_bluefin_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
+  postItemId: "itm-stringing",
+  /** Business dashboard for Brad Gilbert Tennis Nation (screen 08). */
+  businessToken: "biz_demo_tennis_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b",
+  /** Gott's Roadside: where the demo story's winner redeems the certificate (screen 14). */
+  redeemBusinessToken: "biz_demo_gotts_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
+  /** Business with the seeded paid win (Blue Fin Burger Bar, fictional), for redeeming passToken. */
+  passBusinessToken: "biz_demo_bluefin_6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a",
   /** Prize pass for the paid win (screen 13). */
   passToken: "pass_demo_7f1e3d5c7b9a1e3d5c7b9a1e3d5c7b9a",
 } as const;
@@ -63,10 +65,10 @@ export function buildSeed(now: Date = new Date()): DB {
     allowCustomSquads: true,
     minIncrementCents: 1000,
     socialHandle: "@bransonschool",
-    approverName: "Ms. Okafor",
+    approverName: "Chris Mazzola",
     reachStudents: 423, // Branson enrollment (confirmed by the team, Nov 2026)
     reachFollowers: 3167, // @bransonschool Instagram followers (confirmed by the team, Nov 2026)
-    organizerId: "usr-okafor",
+    organizerId: "usr-mazzola",
   };
 
   // ── Teams: four grades + Faculty & Staff ───────────────────────────────
@@ -131,7 +133,7 @@ export function buildSeed(now: Date = new Date()): DB {
     name: string,
     token: string,
     phone: string,
-    address: string,
+    address: string | null,
     referredBy: string,
   ): Business => ({
     id,
@@ -145,8 +147,12 @@ export function buildSeed(now: Date = new Date()): DB {
     referredByStudentId: referredBy,
   });
   const businesses: Business[] = [
-    business("biz-redwood", "Redwood Slice Co.", DEMO.businessToken, "(415) 555-0142", "12 Magnolia Ave, Larkspur, CA 94939", "stu-olivia"),
-    business("biz-bluefin", "Blue Fin Burger Bar", DEMO.redeemBusinessToken, "(415) 555-0168", "6 Harbor Way, Corte Madera, CA 94925", "stu-olivia"),
+    // The two businesses the demo story follows are real (chosen by the team, Nov 30); no address on file.
+    business("biz-tennis", "Brad Gilbert Tennis Nation", DEMO.businessToken, "(415) 555-0142", null, "stu-olivia"),
+    business("biz-gotts", "Gott's Roadside", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia"),
+    // Fictional background businesses.
+    business("biz-redwood", "Redwood Slice Co.", "biz_demo_redwood_5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b", "(415) 555-0145", "12 Magnolia Ave, Larkspur, CA 94939", "stu-noah"),
+    business("biz-bluefin", "Blue Fin Burger Bar", DEMO.passBusinessToken, "(415) 555-0163", "6 Harbor Way, Corte Madera, CA 94925", "stu-alvarez"),
     business("biz-tide", "Morning Tide Coffee", "biz_demo_tide_1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a", "(415) 555-0119", "88 Bon Air Rd, Greenbrae, CA 94904", "stu-maya"),
     business("biz-summit", "Summit Climbing Gym", "biz_demo_summit_2c4e6a8b0d2f4a6c8e0b2d4f6a8c0e2b", "(415) 555-0177", "410 Bel Marin Keys, Novato, CA 94949", "stu-dev"),
     business("biz-bayside", "Bayside Guitar Studio", "biz_demo_bayside_3d5f7b9c1e3a5c7e9b1d3f5a7c9e1b3d", "(415) 555-0133", "21 Throckmorton Ave, Mill Valley, CA 94941", "stu-sam"),
@@ -166,28 +172,28 @@ export function buildSeed(now: Date = new Date()): DB {
   const items: Item[] = [
     item({
       id: DEMO.postItemId,
-      businessId: "biz-redwood",
+      businessId: "biz-tennis",
       studentId: "stu-olivia",
-      title: "Pizza party for 10",
-      description: "Two large pies, salad, drinks, and the back room is yours for two hours.",
-      artIcon: "pizza",
-      retailValueCents: 15000,
+      title: "Free racquet stringing",
+      description: "One racquet restrung for free at Brad Gilbert Tennis Nation.",
+      artIcon: "tennis",
+      retailValueCents: 4000,
       uses: 1,
       validDays: 90,
-      startingBidCents: 6000,
+      startingBidCents: 1500,
       status: "live",
     }),
     item({
       id: DEMO.bidItemId,
-      businessId: "biz-bluefin",
+      businessId: "biz-gotts",
       studentId: "stu-olivia",
-      title: "Dinner for 4",
-      description: "A burger dinner for four at Blue Fin Burger Bar in Corte Madera.",
-      artIcon: "burger",
-      retailValueCents: 15000,
+      title: "$50 gift certificate",
+      description: "A $50 gift certificate to Gott's Roadside.",
+      artIcon: "gift",
+      retailValueCents: 5000,
       uses: 1,
       validDays: 90,
-      startingBidCents: 6000,
+      startingBidCents: 2000,
       status: "live",
     }),
     item({
@@ -307,9 +313,9 @@ export function buildSeed(now: Date = new Date()): DB {
       });
     }
   };
-  // Screen 09: Caroline $120 (46 min ago), Evan $130 (14 min), Jamie $140 (2 min).
-  ladder(DEMO.bidItemId, 6000, 14000, ["bdr-rosa", "bdr-evan", "bdr-patel", "bdr-caroline", "bdr-daniels", "bdr-rosa", "bdr-caroline", "bdr-evan", "bdr-jamie"], [46, 14, 2]);
-  ladder(DEMO.postItemId, 6000, 14000, ["bdr-caroline", "bdr-patel", "bdr-rosa", "bdr-evan", "bdr-jamie", "bdr-daniels"], [95, 40, 9]);
+  // Screen 09: Caroline $40 (46 min ago), Evan $50 (14 min), Jamie $60 (2 min).
+  ladder(DEMO.bidItemId, 2000, 6000, ["bdr-rosa", "bdr-patel", "bdr-caroline", "bdr-evan", "bdr-jamie"], [46, 14, 2]);
+  ladder(DEMO.postItemId, 1500, 5500, ["bdr-caroline", "bdr-patel", "bdr-rosa", "bdr-evan", "bdr-daniels"], [95, 40, 9]);
   ladder("itm-coffee", 4000, 7000, ["bdr-rosa", "bdr-caroline"], [300, 120]);
   ladder("itm-climb", 8000, 12000, ["bdr-evan", "bdr-daniels", "bdr-patel"], [500, 210, 33]);
   ladder("itm-guitar", 10000, 15000, ["bdr-jamie", "bdr-rosa", "bdr-patel"], [700, 380, 61]);
@@ -338,37 +344,37 @@ export function buildSeed(now: Date = new Date()): DB {
   const thursdayOffset = daysSinceWeekday(now, 4); // most recent Thursday
   const posts: Post[] = [
     post({
-      id: "post-pizza-story",
+      id: "post-stringing-story",
       itemId: DEMO.postItemId,
       studentId: "stu-olivia",
       format: "story",
-      caption: "Redwood Slice Co. just donated a pizza party for 10 to our auction. Bid now, outbid your friends, feed Marin. Link in bio.",
+      caption: "Brad Gilbert Tennis Nation just donated free racquet stringing to our auction. Bid now, outbid your friends, feed Marin. Link in bio.",
       status: "posted",
-      reviewedBy: "Ms. Okafor",
+      reviewedBy: "Chris Mazzola",
       postedUrl: "https://instagram.com/stories/bransonschool/demo1",
       channel: "@bransonschool story",
       postedOn: day(t - thursdayOffset * DAY),
       views: 1900,
     }),
     post({
-      id: "post-pizza-feed",
+      id: "post-stringing-feed",
       itemId: DEMO.postItemId,
       studentId: "stu-maya",
       format: "feed",
-      caption: "Pizza party for 10, courtesy of Redwood Slice Co. Current bid is climbing. Every dollar to the SF-Marin Food Bank.",
+      caption: "Free racquet stringing, courtesy of Brad Gilbert Tennis Nation. Current bid is climbing. Every dollar to the SF-Marin Food Bank.",
       status: "posted",
-      reviewedBy: "Ms. Okafor",
+      reviewedBy: "Chris Mazzola",
       postedUrl: "https://instagram.com/p/demo2",
       channel: "@bransongirlssoccer feed",
       postedOn: day(t - Math.max(0, thursdayOffset - 1) * DAY),
       views: 840,
     }),
     post({
-      id: "post-dinner-story",
+      id: "post-gotts-story",
       itemId: DEMO.bidItemId,
       studentId: "stu-olivia",
       format: "story",
-      caption: "Dinner for 4 at Blue Fin Burger Bar is up for grabs. Bid now, outbid your friends, feed Marin. Link in bio.",
+      caption: "A $50 gift certificate to Gott's Roadside is up for grabs. Bid now, outbid your friends, feed Marin. Link in bio.",
       status: "pending",
       createdAt: iso(t - 3 * HOUR),
     }),
@@ -379,18 +385,18 @@ export function buildSeed(now: Date = new Date()): DB {
       format: "feed",
       caption: "Summit Climbing Gym donated a climbing day for 2. Robotics says: reach for it. Link in bio.",
       status: "approved",
-      reviewedBy: "Ms. Okafor",
+      reviewedBy: "Chris Mazzola",
     }),
   ];
 
-  // ── Item views: last 7 days, Thursday spike on the pizza item ──────────
+  // ── Item views: last 7 days, Thursday spike on the stringing item ──────────
   const itemViews: ItemView[] = [];
   for (let d = 6; d >= 0; d--) {
     const date = day(t - d * DAY);
     const isThursday = d === thursdayOffset;
     const base = [210, 260, 200, 520, 470, 640, 300][d]!;
     itemViews.push({
-      id: `view-pizza-${d}`,
+      id: `view-stringing-${d}`,
       createdAt: iso(t - d * DAY),
       itemId: DEMO.postItemId,
       source: isThursday ? "post" : "direct",
@@ -398,7 +404,7 @@ export function buildSeed(now: Date = new Date()): DB {
       count: isThursday ? 1900 : base,
     });
     itemViews.push({
-      id: `view-dinner-${d}`,
+      id: `view-gotts-${d}`,
       createdAt: iso(t - d * DAY),
       itemId: DEMO.bidItemId,
       source: "direct",
@@ -440,21 +446,21 @@ export function buildSeed(now: Date = new Date()): DB {
     redemptions: [],
     notifications: [
       {
-        id: "ntf-olivia-redwood",
+        id: "ntf-olivia-tennis",
         createdAt: iso(t - 9 * DAY),
         kind: "student_donation",
         to: "stu-olivia",
-        payload: { businessName: "Redwood Slice Co.", itemTitle: "Pizza party for 10", itemId: DEMO.postItemId, auctionId },
+        payload: { businessName: "Brad Gilbert Tennis Nation", itemTitle: "Free racquet stringing", itemId: DEMO.postItemId, auctionId },
         status: "sent",
         sentAt: iso(t - 9 * DAY),
         readAt: iso(t - 9 * DAY),
       },
       {
-        id: "ntf-olivia-bluefin",
+        id: "ntf-olivia-gotts",
         createdAt: iso(t - 8 * DAY),
         kind: "student_donation",
         to: "stu-olivia",
-        payload: { businessName: "Blue Fin Burger Bar", itemTitle: "Dinner for 4", itemId: DEMO.bidItemId, auctionId },
+        payload: { businessName: "Gott's Roadside", itemTitle: "$50 gift certificate", itemId: DEMO.bidItemId, auctionId },
         status: "sent",
         sentAt: iso(t - 8 * DAY),
         readAt: iso(t - 8 * DAY),

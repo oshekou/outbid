@@ -15,6 +15,7 @@ import type {
   Bid,
   Bidder,
   Business,
+  DB,
   Item,
   ItemView,
   Nonprofit,
@@ -29,7 +30,7 @@ import type {
 } from "../types";
 import { getDB, mutate, newId, newToken } from "./store";
 
-export { resetDB, subscribe, getVersion } from "./store";
+export { resetDB, subscribe, getVersion, isPitchPreview } from "./store";
 
 // ── Errors ───────────────────────────────────────────────────────────────
 
@@ -313,6 +314,8 @@ export async function reviewItem(itemId: string, approve: boolean): Promise<Item
 /** Pick placeholder art from the item's words until real photos are uploaded. */
 export function guessArt(text: string): Item["artIcon"] {
   const t = text.toLowerCase();
+  if (/tennis|racquet|racket|pickleball|stringing/.test(t)) return "tennis";
+  if (/gift card|gift certificate|voucher|\$\d+ (gift|credit)/.test(t)) return "gift";
   if (/burger|dinner|lunch|restaurant|grill|bbq/.test(t)) return "burger";
   if (/coffee|cafe|café|tea|espresso|bakery/.test(t)) return "coffee";
   if (/climb|hike|gym|yoga|fitness|surf|ski/.test(t)) return "climb";
@@ -380,6 +383,66 @@ export async function getStudentSummary(studentId: string) {
     teamRank,
     teamCount: board.teams.length,
     items: db.items.filter((i) => i.studentId === studentId),
+    ...raisedBy(db, db.items.filter((i) => i.studentId === studentId)),
+  };
+}
+
+/**
+ * Money and reach for a set of items: the winning bid once bidding has closed, the current top
+ * bid while it's open, and every view of the item pages.
+ */
+function raisedBy(db: DB, items: Item[]) {
+  const ids = new Set(items.map((i) => i.id));
+  const raisedCents = items.reduce((n, i) => n + (db.wins.find((w) => w.itemId === i.id)?.amountCents ?? i.currentBidCents ?? 0), 0);
+  const views = db.itemViews.filter((v) => ids.has(v.itemId)).reduce((n, v) => n + v.count, 0);
+  return { raisedCents, views };
+}
+
+export type RaisedSummary = {
+  auction: Auction;
+  /** Winning bids once closed; current top bids while bidding is open. */
+  totalCents: number;
+  /** Winners who have paid the charity on Every.org. */
+  paidCents: number;
+  open: boolean;
+  items: number;
+  bidders: number;
+  bids: number;
+  businesses: number;
+  students: number;
+  views: number;
+  byTeam: { id: string; name: string; label: string; cents: number }[];
+  top: { title: string; business: string; cents: number } | null;
+};
+
+/** The "what we raised" screen: totals for the cause, and each class's share. */
+export async function getRaisedSummary(slug: string): Promise<RaisedSummary | null> {
+  const db = getDB();
+  const auction = db.auctions.find((a) => a.slug === slug);
+  if (!auction) return null;
+  const items = db.items.filter((i) => i.auctionId === auction.id && i.status !== "pending");
+  const ids = new Set(items.map((i) => i.id));
+  const value = (i: Item) => db.wins.find((w) => w.itemId === i.id)?.amountCents ?? i.currentBidCents ?? 0;
+  const bids = db.bids.filter((b) => ids.has(b.itemId));
+  const teamOf = (i: Item) => db.students.find((s) => s.id === i.studentId)?.teamId;
+  const byTeam = db.teams
+    .filter((t) => t.auctionId === auction.id)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((t) => ({ id: t.id, name: t.name, label: t.label, cents: items.filter((i) => teamOf(i) === t.id).reduce((n, i) => n + value(i), 0) }));
+  const best = [...items].sort((a, b) => value(b) - value(a))[0];
+  return {
+    auction,
+    totalCents: items.reduce((n, i) => n + value(i), 0),
+    paidCents: db.wins.filter((w) => ids.has(w.itemId) && w.paymentStatus === "paid").reduce((n, w) => n + w.amountCents, 0),
+    open: isAuctionOpen(auction),
+    items: items.length,
+    bidders: new Set(bids.map((b) => b.bidderId)).size,
+    bids: bids.length,
+    businesses: new Set(items.map((i) => i.businessId)).size,
+    students: new Set(items.map((i) => i.studentId).filter(Boolean)).size,
+    views: db.itemViews.filter((v) => ids.has(v.itemId)).reduce((n, v) => n + v.count, 0),
+    byTeam,
+    top: best && value(best) > 0 ? { title: best.title, business: db.businesses.find((b) => b.id === best.businessId)?.name ?? "", cents: value(best) } : null,
   };
 }
 

@@ -363,7 +363,7 @@ export function SetupSocial() {
         <TextField
           label="Who approves posts?"
           icon={<User />}
-          placeholder="Ms. Okafor"
+          placeholder="Chris Mazzola"
           value={d.approverName}
           onChange={(e) => set({ approverName: e.target.value })}
           hint="Students see this name when they send a post for approval."

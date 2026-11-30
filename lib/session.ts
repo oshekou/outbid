@@ -7,6 +7,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { storageNamespace } from "./data/store";
 
 export type Role = "organizer" | "student" | "business" | "bidder";
 
@@ -17,23 +18,28 @@ export type Viewer = {
   businessToken: string | null;
 };
 
-const KEY = "outbid:viewer:v1";
+const BASE_KEY = "outbid:viewer:v1";
+/** The pitch deck keeps its own viewer, like its own data (see storageNamespace). */
+const key = () => BASE_KEY + storageNamespace();
 const EMPTY: Viewer = { role: null, studentId: null, bidderId: null, businessToken: null };
 
 let cache: Viewer | null = null;
 let raw: string | null = null;
+let cacheKey: string | null = null;
 const listeners = new Set<() => void>();
 
 function read(): Viewer {
   if (typeof window === "undefined") return EMPTY;
   let next: string | null = null;
+  const k = key();
   try {
-    next = window.localStorage.getItem(KEY);
+    next = window.localStorage.getItem(k);
   } catch {
     /* storage blocked */
   }
-  if (cache && next === raw) return cache;
+  if (cache && next === raw && k === cacheKey) return cache;
   raw = next;
+  cacheKey = k;
   try {
     cache = next ? { ...EMPTY, ...(JSON.parse(next) as Partial<Viewer>) } : EMPTY;
   } catch {
@@ -49,7 +55,7 @@ export function getViewer(): Viewer {
 export function setViewer(patch: Partial<Viewer>) {
   const next = { ...read(), ...patch };
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(key(), JSON.stringify(next));
   } catch {
     /* storage blocked: keep it in memory for this tab */
   }
@@ -64,7 +70,7 @@ export function clearViewer() {
 
 function subscribe(l: () => void) {
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => e.key === KEY && l();
+  const onStorage = (e: StorageEvent) => e.key === key() && l();
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(l);

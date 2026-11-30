@@ -41,28 +41,30 @@ export const SQUAD_ICONS: Record<SquadIcon, { icon: typeof Star; tone: TileTone 
  * Screen 03: a student signs up in two short steps.
  * 1. Name + class: your grade is your class team.
  * 2. Team up: join a friend's squad (up to 5 people: you + 4 friends), start one, or go solo.
- * `?step=team` opens step 2 with demo details filled in (used by /demo).
+ * Demo tour shortcuts: `?name=` fills the name, `?class=seniors` picks the senior class,
+ * `?step=team` opens step 2 with demo details filled in, and `?squad=` picks a squad there.
  */
 export function Join() {
   const { auction: slug } = useRouteParams<"auction">();
   const params = useSearchParams();
   const demoTeamStep = params.get("step") === "team";
+  const demoSeniors = demoTeamStep || params.get("class") === "seniors";
   const auction = useAuction(slug);
   const teams = useData(async () => (auction ? listTeams(auction.id) : []), [auction?.id]);
   const router = useRouter();
   const toast = useToast();
 
-  const [name, setName] = useState(demoTeamStep ? "Olivia S." : "");
+  const [name, setName] = useState(params.get("name") ?? (demoTeamStep ? "Olivia S." : ""));
   const [teamId, setTeamId] = useState<string | null>(null);
   const [stage, setStage] = useState<"you" | "team">(demoTeamStep ? "team" : "you");
-  const [squadId, setSquadId] = useState<string | null>(null);
+  const [squadId, setSquadId] = useState<string | null>(params.get("squad"));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [creating, setCreating] = useState(false);
   const [squadName, setSquadName] = useState("");
 
   // The demo shortcut lands on step 2 in the senior class.
   const seniors = teams?.find((t) => t.kind === "grade");
-  const effectiveTeamId = teamId ?? (demoTeamStep ? (seniors?.id ?? null) : null);
+  const effectiveTeamId = teamId ?? (demoSeniors ? (seniors?.id ?? null) : null);
 
   const squads = useData(async () => (effectiveTeamId ? listSquads(effectiveTeamId) : []), [effectiveTeamId]);
 

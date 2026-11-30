@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { useState } from "react";
 import { BellRing, PartyPopper } from "lucide-react";
 import { BusinessLogo, ItemArt, ItemIcon } from "@/components/app/ItemArt";
@@ -57,6 +58,7 @@ export function Outbid() {
   return (
     <PageShell className="bg-header-gradient animate-screen-in min-h-[var(--app-h)]">
       <main className="px-4 pt-[max(1.5rem,calc(var(--safe-top)+0.5rem))] pb-8 text-white">
+        <Breadcrumbs />
         <Link href={`/a/${slug}`} aria-label="Outbid home" className="inline-block">
           <Logo width={120} />
         </Link>

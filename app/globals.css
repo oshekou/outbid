@@ -314,6 +314,39 @@ a {
     pointer-events: none;
   }
 
+  /* Full-width pages with their own phones (the pitch deck at /pitch, the demo tour at /demo): switch the frame off.
+   * Pure CSS (:has), so it works while the page prerenders. */
+  body:has(.fullpage-root) .device-stage {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+  body:has(.fullpage-root) .device {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body:has(.fullpage-root) .device-screen {
+    --app-h: 100dvh;
+    --safe-top: 0px;
+    --safe-bottom: 0px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    border-radius: 0;
+    transform: none;
+  }
+  body:has(.fullpage-root) .device-scroll {
+    height: auto;
+    overflow: visible;
+  }
+  body:has(.fullpage-root) .device-aside,
+  body:has(.fullpage-root) .device-statusbar,
+  body:has(.fullpage-root) .device-home {
+    display: none;
+  }
+
   /* Inside the phone, screens fill its width. */
   .device-screen [data-app-scroll] > * {
     max-width: none;

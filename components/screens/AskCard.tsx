@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Copy, Share } from "lucide-react";
 import { ScreenSkeleton, NotFound } from "@/components/app/States";
 import { useToast } from "@/components/app/Toast";
@@ -31,6 +31,8 @@ export function giveUrl(auctionSlug: string, studentSlug: string) {
 
 /** Screen 04: the student's personal QR card to show a business. */
 export function AskCard() {
+  // `?tips=open` opens "Tips for walking in" (the pitch deck links straight to it).
+  const tipsOpen = useSearchParams().get("tips") === "open";
   const { auction: slug } = useRouteParams<"auction">();
   const auction = useAuction(slug);
   const viewer = useViewer();
@@ -130,7 +132,7 @@ export function AskCard() {
               </li>
             ))}
           </ol>
-          <details className="group mt-4 rounded-2xl bg-surface px-4 py-3">
+          <details className="group mt-4 rounded-2xl bg-surface px-4 py-3" open={tipsOpen}>
             <summary className="flex cursor-pointer list-none items-center justify-between font-display font-bold text-navy-900 [&::-webkit-details-marker]:hidden">
               Tips for walking in
               <ChevronDown className="size-5 transition group-open:rotate-180" aria-hidden="true" />

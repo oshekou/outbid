@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ChevronRight, Crown, Megaphone } from "lucide-react";
 import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
 import { NotFound, ScreenSkeleton } from "@/components/app/States";
@@ -55,7 +56,9 @@ export function ItemDetail() {
   const toast = useToast();
   const [choice, setChoice] = useState<string | null>(null);
   const [other, setOther] = useState("");
-  const [signIn, setSignIn] = useState(false);
+  // `?signin=1` opens the bidder sign-up sheet straight away (the demo tour's "sign up to bid" step).
+  const signInParam = useSearchParams().get("signin") === "1";
+  const [signIn, setSignIn] = useState(signInParam);
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [bump, setBump] = useState(0);

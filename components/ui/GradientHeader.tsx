@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { cn } from "@/lib/cn";
 import { BullWatermark } from "./BullWatermark";
 import { Logo } from "./Logo";
@@ -40,6 +41,9 @@ export function GradientHeader({
     <header className={cn("bg-header-gradient relative overflow-hidden text-white", className)}>
       {watermark ? <BullWatermark className="-right-6 top-14 w-56" /> : null}
       <div className="relative px-5 pt-[max(1.5rem,calc(var(--safe-top)+0.5rem))] pb-14">
+        <Suspense fallback={null}>
+          <Breadcrumbs />
+        </Suspense>
         <div className="flex items-center justify-between gap-3">
           {back ? (
             <Link

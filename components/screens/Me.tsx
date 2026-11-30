@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { BellRing, Crown, Gavel, GraduationCap, QrCode, Ticket, TrendingDown } from "lucide-react";
+import { BellRing, Crown, Eye, Gavel, GraduationCap, HandCoins, QrCode, Ticket, TrendingDown } from "lucide-react";
 import { NotFound, ScreenSkeleton } from "@/components/app/States";
 import { ItemArt } from "@/components/app/ItemArt";
 import {
@@ -23,7 +23,7 @@ import {
   TabBar,
   TabBarSpacer,
 } from "@/components/ui";
-import { getBidder, getItem, getStudentSummary, listBidderActivity, listStudentAlerts, listStudentAsks, markStudentAlertsRead } from "@/lib/data";
+import { isPitchPreview, getBidder, getItem, getStudentSummary, listBidderActivity, listStudentAlerts, listStudentAsks, markStudentAlertsRead } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
 import { money, plural, timeAgo } from "@/lib/format";
 import { clearViewer, useViewer } from "@/lib/session";
@@ -54,7 +54,7 @@ export function Me() {
   const alerts = useData(async () => (viewer.studentId ? listStudentAlerts(viewer.studentId) : []), [viewer.studentId]);
   const asks = useData(async () => (viewer.studentId ? listStudentAsks(viewer.studentId) : []), [viewer.studentId]);
   const unread = alerts?.filter((a) => !a.read) ?? [];
-  // Several new bids on one item show as one line: "3 new bids on Dinner for 4, now $180".
+  // Several new bids on one item show as one line: "3 new bids on $50 gift certificate, now $90".
   const bidCounts = new Map<string, number>();
   for (const a of unread) if (a.kind === "student_bid") bidCounts.set(a.itemId, (bidCounts.get(a.itemId) ?? 0) + 1);
   const shownAlerts = unread.filter(
@@ -63,7 +63,8 @@ export function Me() {
 
   // Show "New" for a moment, then mark the alerts as seen.
   useEffect(() => {
-    if (!viewer.studentId || unread.length === 0) return;
+    // The pitch deck keeps alerts showing so judges can see them.
+    if (!viewer.studentId || unread.length === 0 || isPitchPreview()) return;
     const t = setTimeout(() => markStudentAlertsRead(viewer.studentId!), 4000);
     return () => clearTimeout(t);
   }, [viewer.studentId, unread.length]);
@@ -112,6 +113,18 @@ export function Me() {
               <StatTile value={summary.itemsSecured} label="Items" />
               <StatTile value={`#${summary.rankInTeam}`} label={`in ${summary.team.kind === "grade" ? `${summary.team.classYear}` : "staff"}`} />
             </StatRow>
+            <div className="grid grid-cols-2 gap-3" aria-label="Your impact">
+              <div className="rounded-card bg-lime-50 px-4 py-3 ring-1 ring-lime-400">
+                <HandCoins className="size-5 text-green-700" aria-hidden="true" />
+                <p className="mt-1 font-display text-2xl font-extrabold text-navy-900">{money(summary.raisedCents)}</p>
+                <p className="text-sm leading-snug text-ink-500">raised by items you secured</p>
+              </div>
+              <div className="rounded-card bg-card px-4 py-3 ring-1 ring-border">
+                <Eye className="size-5 text-teal-500" aria-hidden="true" />
+                <p className="mt-1 font-display text-2xl font-extrabold text-navy-900">{summary.views.toLocaleString("en-US")}</p>
+                <p className="text-sm leading-snug text-ink-500">people viewed your items</p>
+              </div>
+            </div>
             <Link
               href={`/a/${slug}/ask`}
               className="flex items-center gap-4 rounded-card bg-navy-900 px-5 py-4 text-white transition active:scale-[0.99] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600"

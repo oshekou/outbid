@@ -7,16 +7,39 @@
 import { buildSeed } from "../mock/seed";
 import type { DB } from "../types";
 
-const STORAGE_KEY = "outbid:mock-db:v2"; // bump when the seed shape changes so old demos reload
+const BASE_KEY = "outbid:mock-db:v4"; // bump when the seed shape changes so old demos reload
+
+/**
+ * The pitch deck (/pitch) shows live app screens in iframes. They get their own copy of the
+ * demo data (":pitch"), so presenting never touches someone's /demo state, and vice versa.
+ */
+export function isPitchPreview(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.location.pathname.startsWith("/pitch")) return true;
+    return window.top !== window.self && !!window.top?.location.pathname.startsWith("/pitch");
+  } catch {
+    return false; // cross-origin parent
+  }
+}
+
+export function storageNamespace() {
+  return isPitchPreview() ? ":pitch" : "";
+}
+
+function storageKey() {
+  return BASE_KEY + storageNamespace();
+}
 
 let db: DB | null = null;
+let loadedKey: string | null = null;
 const listeners = new Set<() => void>();
 let version = 0;
 
-function load(): DB {
+function load(key: string): DB {
   if (typeof window !== "undefined") {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(key);
       if (raw) return JSON.parse(raw) as DB;
     } catch {
       // Private mode or corrupted JSON: fall back to a fresh seed.
@@ -26,9 +49,9 @@ function load(): DB {
 }
 
 function persist() {
-  if (typeof window === "undefined" || !db) return;
+  if (typeof window === "undefined" || !db || !loadedKey) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    window.localStorage.setItem(loadedKey, JSON.stringify(db));
   } catch {
     // Storage full or blocked; the in-memory copy still works for this tab.
   }
@@ -36,7 +59,11 @@ function persist() {
 
 /** Read-only access to the current DB. */
 export function getDB(): DB {
-  db ??= load();
+  const key = storageKey();
+  if (!db || loadedKey !== key) {
+    db = load(key);
+    loadedKey = key;
+  }
   return db;
 }
 
@@ -52,6 +79,7 @@ export function mutate<T>(fn: (db: DB) => T): T {
 /** Wipe local changes and reload the seed (used by /demo "Reset demo"). */
 export function resetDB(now: Date = new Date()) {
   db = buildSeed(now);
+  loadedKey = storageKey();
   version++;
   persist();
   listeners.forEach((l) => l());
@@ -69,7 +97,7 @@ export function getVersion() {
 // Keep tabs in sync: a bid in one tab shows up in another.
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
-    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    if (e.key !== loadedKey || !e.newValue) return;
     try {
       db = JSON.parse(e.newValue) as DB;
       version++;

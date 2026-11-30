@@ -26,7 +26,7 @@ Three parties, and every screen serves one of them:
 
 Core promise: **Outbid never touches the money.** Winners pay the nonprofit directly through Every.org.
 
-Demo data used in the mockups (reuse it for seed data): auction "Branson Fall Auction", school handle `@bransonschool`, charity "SF-Marin Food Bank", student "Olivia S., Class of 2027", approver "Ms. Okafor".
+Demo data used in the mockups (reuse it for seed data): auction "Branson Fall Auction", school handle `@bransonschool`, charity "SF-Marin Food Bank", student "Olivia S., Class of 2027", approver "Chris Mazzola".
 
 ## 2. Scope
 

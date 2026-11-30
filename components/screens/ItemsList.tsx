@@ -35,10 +35,12 @@ export const teamLabel = (t: Team | null) => (!t ? "" : t.kind === "grade" ? t.n
  */
 export function ItemsList() {
   const { auction: slug } = useRouteParams<"auction">();
-  const studentSlug = useSearchParams().get("student");
+  const params = useSearchParams();
+  const studentSlug = params.get("student");
   const auction = useAuction(slug);
   const viewer = useViewer();
-  const [view, setView] = useState<View>("popular");
+  // `?view=students` opens "By student" (the pitch deck links straight to it).
+  const [view, setView] = useState<View>(params.get("view") === "students" ? "students" : "popular");
   const items = useData(async () => (auction ? listItemDetails(auction.id) : []), [auction?.id]);
   const board = useData(async () => (auction ? getLeaderboard(auction.id) : null), [auction?.id]);
 

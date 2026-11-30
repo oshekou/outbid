@@ -233,7 +233,7 @@ export default function ComponentsPage() {
               Credit goes to <strong className="text-navy-900">Olivia S., Class of 2027.</strong> She asked you, she gets the points.
             </Callout>
             <Callout tone="info" icon={<ShieldCheck />}>
-              Goes to Ms. Okafor for approval, then posts from @bransonschool. You get a link to reshare.
+              Goes to Chris Mazzola for approval, then posts from @bransonschool. You get a link to reshare.
             </Callout>
             <Callout title="After the auction">The winner gets a wallet pass. When they come in, scan it or tap Redeem here.</Callout>
           </div>

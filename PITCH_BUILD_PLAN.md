@@ -2,9 +2,30 @@
 
 **What this is.** The plan for a pitch website that presents Outbid to the L+D Expedition judges and meets **rubric items 1–4** of *Design Your Journey*: 1 Challenge and Context, 2 Using Design Thinking, 3 Key Insights and Learning, 4 Impact and What Comes Next. Item 5 and the general information are out of scope, apart from the rules in §2 that shape everything.
 
-**Status (Nov 30, 2026).** All content has been collected from the team (§5 and the appendix). Nothing on this page has been built yet. Two questions about the testing businesses remain (§8); neither blocks starting.
+**Status (Nov 30, 2026).** **Built as a slide deck at `/pitch`** (see "What's built" below). Two questions about the testing businesses remain (§8).
 
-**The format the team chose.** A **website people read**: it explains the problem, then walks through the **live app screens in order**, from an organizer setting up an auction to a business redeeming a prize. At each step it shows the feedback that changed the design. The team member presents **solo**, so the same page has to work for a judge reading alone and for a 6-minute spoken pitch.
+**Format change (Nov 30): slides, not a scrolling page.** The team chose a deck you flip through, with each app screen a click away, because the rubric is written in slides and slides are easier to pace when presenting solo. §3's scrollytelling layout and §4's 15-step walkthrough are **superseded**; the copy in §5 is still the source for every word. The full 15-screen journey lives in `/demo`, linked from the last slide.
+
+### What's built
+
+| # | Slide | Rubric | Live screens (click to use) |
+|---|---|---|---|
+| 1 | Title: "Silent auctions run by *students.*", credit line | — | — |
+| 2 | The challenge, How might we, who it affects, 423 / 3,167 | 1 | — |
+| 3 | How families *bid*: testing panel + 2 changes (parents, dad) | 2 | Browse by student · item with its student |
+| 4 | How students *ask*: 3 changes (cousin and brother) | 2 | Ask card + tips · business landing · student alerts |
+| 5 | Insight 1 (people), lead card | 3 | Browse by student |
+| 6 | Insights 2 (leadership) and 3 (systems) | 3 | — |
+| 7 | What comes next + "Open the full demo" | 4 | — |
+
+- **Code:** copy in `content/pitch.ts`; deck in `components/pitch/PitchDeck.tsx`; route `app/pitch/page.tsx`.
+- **Laptop (≥ 1024 × 600):** one slide at a time; ← → / PageUp / PageDown / J K / Home / End; URL hash per slide (`#bidding`); live phones are scaled iframes, click one to open it full-size and tap around (Esc closes).
+- **Phone / tablet:** slides stack and scroll; each screen is an "Open the live screen" button.
+- **Separate demo data:** `/pitch` and its iframes use their own storage keys (`…:pitch`, see `storageNamespace()` in `lib/data/store.ts`), set up fresh on every load by `lib/pitch-demo.ts` (viewing as Olivia, one new donation, two new bids). `/demo` is never touched.
+- **Phone frame:** switched off on `/pitch` with CSS (`body:has(.pitch-root)` in `globals.css`), so prerendering still works.
+- Small app params: `?view=students` (items list), `?tips=open` (ask card), `?code=` (redeem).
+
+**Original format (superseded).** A website people read: it explains the problem, then walks through the live app screens in order. The team member presents **solo**, so the deck has to work for a judge reading alone and for a 6-minute spoken pitch.
 
 ---
 
@@ -94,14 +115,14 @@ Each row is one step on the page. **Preset** is the demo state the live screen l
 | 5 | Donate | Business | `/give/branson/olivia/item` | `fresh` | Donating takes about two minutes, with no account and no cost. Credit goes to the student who asked | — |
 | 6 | Donate | Student | `/a/branson/me` | `alert-new-donation` | The student gets an alert the moment the business donates, plus a **My asks** list showing each donation's status | **Changed (feedback 4)** · Insight 2 |
 | 7 | Donate | Organizer | `/admin/branson` | `organizer` | The organizer approves each item and each student post before anything goes public | — |
-| 8 | Donate | Student | `/a/branson/items/itm-pizza10/post` | `student-olivia` | Students make a story or feed post; it goes to the approver, then out from the school account | — |
-| 9 | Donate | Business | `/b/biz_demo_redwood_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b` | `fresh` | The business gets a private dashboard: views, posts, bids and the top bid | — |
+| 8 | Donate | Student | `/a/branson/items/itm-stringing/post` | `student-olivia` | Students make a story or feed post; it goes to the approver, then out from the school account | — |
+| 9 | Donate | Business | `/b/biz_demo_tennis_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b` | `fresh` | The business gets a private dashboard: views, posts, bids and the top bid | — |
 | 10 | Bid | Bidder | `/a/branson?view=students` | `bidder-jamie` | Families browse items, or **browse by student** to support a particular kid | **Changed (feedback 1)** · Insight 1 |
-| 11 | Bid | Bidder | `/a/branson/items/itm-dinner4` | `bidder-jamie` | Every item shows **who secured it** and that every bid earns them a point. Bidding takes one tap | **Changed (feedback 1)** · Insight 1 |
-| 12 | Bid | Bidder | `/a/branson/items/itm-dinner4/outbid` | `outbid` | When you're outbid, you get a text with a link to take the lead back | — |
+| 11 | Bid | Bidder | `/a/branson/items/itm-gotts50` | `bidder-jamie` | Every item shows **who secured it** and that every bid earns them a point. Bidding takes one tap | **Changed (feedback 1)** · Insight 1 |
+| 12 | Bid | Bidder | `/a/branson/items/itm-gotts50/outbid` | `outbid` | When you're outbid, you get a text with a link to take the lead back | — |
 | 13 | Win | Bidder | `/pass/<pending pass token>` | `won-unpaid` | When bidding closes, the winner pays the charity **directly on Every.org**. Outbid and the school never touch the money | Insight 3 |
 | 14 | Win | Bidder | `/pass/pass_demo_7f1e3d5c7b9a1e3d5c7b9a1e3d5c7b9a` | `fresh` | Payment confirmed: the winner gets a prize pass with a QR code | Insight 3 |
-| 15 | Win | Business | `/b/biz_demo_bluefin_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d/redeem?code=5C7B9A` | `fresh` | The winner walks in; the business scans the pass (or types the code) and taps Redeem. Full circle | — |
+| 15 | Win | Business | `/b/biz_demo_gotts_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d/redeem?code=5C7B9A` | `fresh` | The winner walks in; the business scans the pass (or types the code) and taps Redeem. Full circle | — |
 
 Tokens and ids come from `DEMO` in `lib/mock/seed.ts`. Check them there rather than copying from this table.
 
@@ -187,7 +208,7 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 - `StickyPhone` renders an **`<iframe>`** (390 × 844 CSS px, scaled down to fit the viewport height) of the step's route with **`?demo=<preset>`** added. At 390px wide the app renders full-screen inside the iframe; the frame bypass isn't needed there.
 - **Only one live iframe at a time.** All iframes share the origin's `localStorage`, so several would interfere. Swap the single iframe's `src` as steps change (IntersectionObserver on each `WalkStep`, threshold about 0.6).
 - **Isolate pitch state from the real demo.** Add an optional namespace to the mock store and the viewer session:
-  - `lib/data/store.ts` → storage key `outbid:mock-db:v2` becomes `outbid:mock-db:v2:pitch` when `sessionStorage["outbid:ns"] === "pitch"`. Do the same for `lib/session.ts` (`outbid:viewer:v1`).
+  - `lib/data/store.ts` → storage key `outbid:mock-db:v4` becomes `outbid:mock-db:v4:pitch` when `sessionStorage["outbid:ns"] === "pitch"`. Do the same for `lib/session.ts` (`outbid:viewer:v1`).
   - A `?demo=` param sets that sessionStorage flag. sessionStorage is per iframe browsing context, so clicking around inside the pitch phone never touches someone's `/demo` state.
 - **Presets** (`lib/demo-presets.ts`): one function per preset, run once when `?demo=` is present (before the first data read). Each starts from a **fresh seed** (`resetDB()` in the pitch namespace), then:
 
@@ -199,7 +220,7 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 | `alert-new-donation` | Olivia | `donateItem(...)` from a new business, e.g. "Tamalpais Taco Truck", "Taco lunch for 8", leaving an **unread** alert |
 | `bidder-jamie` | Jamie (`DEMO.bidderId`) | — |
 | `outbid` | Jamie | Coach Daniels outbids Jamie on `DEMO.bidItemId` (same logic as `rivalBid()` in `components/screens/Demo.tsx`) |
-| `won-unpaid` | Jamie | Jamie leads the dinner, `closeAuction()`, then open Jamie's **pending** win; the step's route must use that win's `passToken` (resolve it in the preset and `router.replace` to `/pass/<token>?demo=won-unpaid`, or give the win a fixed demo token) |
+| `won-unpaid` | Jamie | Jamie leads the Gott's certificate, `closeAuction()`, then open Jamie's **pending** win; the step's route must use that win's `passToken` (resolve it in the preset and `router.replace` to `/pass/<token>?demo=won-unpaid`, or give the win a fixed demo token) |
 
 - **Small app changes the walkthrough needs:**
   - `ItemsList`: read **`?view=students`** to open the "By student" view (step 10).

@@ -212,6 +212,13 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 | 5 | Team | Winners pay the charity **directly through Every.org**; Outbid never touches the money. The partner webhook closes the loop: payment confirmed → prize pass unlocked → business redeems | Core design (`BUILD_PLAN.md` §1, §9) | Designed; Phase 3 builds the live integration |
 | 6 | Team | **Student privacy**: first name + last initial, or first name only | Join form already accepts either; nothing else about students is collected | Built |
 
+### Section 1: Challenge and Context (team's words, Nov 30; draft statement pending approval)
+- **Why Outbid exists:** Teenagers want to do fundraising, but getting started is hard. It takes a good idea for raising money, and it means handling money. The idea was to make fundraising easy: no handling money, any of millions of charities, and the whole community involved (the school, plus local businesses and the towns around it).
+- **Draft challenge:** "Teenagers want to raise money for causes they care about, but getting started is hard. You need a good idea, you have to handle money, and it's tough to get people beyond your friends involved."
+- **Draft HMW:** "How might we make it easy for students to run a fundraiser that brings in their whole community (school, families and local businesses) without anyone having to handle money?"
+- **Who it affects:** everyone in the community. Students build leadership and confidence and direct money to causes they care about; businesses get visibility and customers; families and neighbors get a fun way to give; charities get the money directly. "A win across the board."
+- **Charity:** the SF-Marin Food Bank is only the demo example. Students choose from 1M+ nonprofits through Every.org. *Caveat for questions:* the prototype's charity search uses a sample list; live Every.org search comes in Phase 3.
+
 ### Numbers
 - **Branson: 423 students** (confirmed by the team). Shown to businesses as "423 Branson students".
 - **@bransonschool Instagram: 3,167 followers** (confirmed by the team).

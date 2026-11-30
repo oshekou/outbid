@@ -2,7 +2,7 @@
 
 **What this is.** The plan for a pitch website that presents Outbid to the L+D Expedition judges and meets **rubric items 1–4** of *Design Your Journey*: 1 Challenge and Context, 2 Using Design Thinking, 3 Key Insights and Learning, 4 Impact and What Comes Next. Item 5 and the general information are out of scope, apart from the rules in §2 that shape everything.
 
-**Status (Nov 30, 2026).** All content has been collected from the team (§5 and the appendix). Nothing on this page has been built yet. Four items still need the team's OK (§8); none of them blocks starting.
+**Status (Nov 30, 2026).** All content has been collected from the team (§5 and the appendix). Nothing on this page has been built yet. Two questions about the testing businesses remain (§8); neither blocks starting.
 
 **The format the team chose.** A **website people read**: it explains the problem, then walks through the **live app screens in order**, from an organizer setting up an auction to a business redeeming a prize. At each step it shows the feedback that changed the design. The team member presents **solo**, so the same page has to work for a judge reading alone and for a 6-minute spoken pitch.
 
@@ -44,7 +44,7 @@ Judges score each item 1–4 on **clarity, depth of learning and thoughtful use 
 |---|---|---|---|---|
 | **1. Challenge and Context** | 30–45 s | clarity of the challenge · who it affects · why it matters to the school or community | One short section: challenge statement, "How might we", 4 groups it affects, Branson's numbers | ≤ 110 words |
 | **2. Using Design Thinking** | 1–1.5 min | empathy, inquiry, prototyping, iteration · moments the process changed decisions · learning through testing | The **live walkthrough** (§4): 15 app screens in order, with a "**We heard → so we changed**" callout on the 5 steps that feedback changed. Opens with who tested it and how | ≤ 60 words per step; feedback callouts ≤ 45 words |
-| **3. Key Insights and Learning** (most important) | ~2 min | 2–3 meaningful insights · about people, systems or leadership · shifts in thinking | 3 insight cards, each "We used to think → We learned → So we changed", each linking back to the walkthrough step that shows it. Insight 2 leads | ≤ 90 words per insight |
+| **3. Key Insights and Learning** (most important) | ~2 min | 2–3 meaningful insights · about people, systems or leadership · shifts in thinking | 3 insight cards, each "We used to think → We learned → So we changed", each linking back to the walkthrough step that shows it. Insight 1 (people) leads | ≤ 90 words per insight |
 | **4. Impact and What Comes Next** | ~45 s | what has already shifted · the first step · open questions | "Already happening" (3 businesses, excited students), 2 next steps with timing, 3 open questions | ≤ 120 words |
 
 **Rules that apply everywhere:** clarity over polish · depth over coverage · not a recap of milestones · no step-by-step "and then we…" history. The walkthrough shows *the product as the user experiences it*, with learning attached, which is not the same thing as a timeline.
@@ -60,7 +60,7 @@ Judges score each item 1–4 on **clarity, depth of learning and thoughtful use 
 1. **Hero:** Outbid logo, the one-line pitch, "A project by [first name + last initial]" (ask the user how to credit themselves), and a "Start" scroll cue.
 2. **§1 The challenge**
 3. **§2 How we designed it**
-   - 2a. Who we listened to (a 4-person testing panel, see §5.3)
+   - 2a. Who we listened to (family testers and three local businesses, see §5.3)
    - 2b. **The walkthrough:** 15 steps, grouped into 5 acts (Set up → Ask → Donate → Bid → Win and redeem)
 4. **§3 What we learned:** 3 insights
 5. **§4 What's next**
@@ -125,9 +125,9 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 
 - **Headline:** "Silent auctions run by *students.*"
 - **Sub:** "Local businesses donate, students make them famous, charities get every dollar."
-- **Credit:** "A Design Your Journey project by **[name, confirm]**, Branson"
+- **Credit:** "A Catalyst Scholars Project by **Olivia Shekou**"
 
-### 5.2 Section 1: The challenge (≤ 110 words) **[confirm: statement wording]**
+### 5.2 Section 1: The challenge (≤ 110 words) (wording approved)
 
 - **Challenge:** "Teenagers want to raise money for causes they care about, but getting started is hard. You need a good idea, you have to handle money, and it's tough to get people beyond your friends involved."
 - **How might we** "make it easy for students to run a fundraiser that brings in their whole community (school, families and local businesses) without anyone having to handle money?"
@@ -140,22 +140,22 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 
 ### 5.3 Section 2: How we designed it
 
-**2a. Who we listened to** (≤ 60 words): "I built a clickable prototype and tested it with four people: my **younger cousin and brother** (the students who'd do the asking), and my **dad and mom** (the families who'd bid). Their feedback changed five screens. You'll see each change below, marked *We heard → so we changed*." **[confirm: "mom"]**
+**2a. Who we listened to** (≤ 60 words): "I built a clickable prototype and tested it with my **younger cousin and brother** (the students who'd do the asking), my **dad and mom** (the families who'd bid), and **three local businesses: Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation**. Their feedback changed five screens. You'll see each change below, marked *We heard → so we changed*." **[confirm: what the businesses said, see §8]**
 
 **2b. The walkthrough:** §4. Intro line: "Here's the whole journey, using the real app. Scroll, and the phone follows along."
 
 **Also worth one line in 2a or step 1** (Insight 3 background): "Paying the charity directly wasn't a guess: I'd already worked with the Every.org platform on a previous product, *Netty Miracles*."
 
-### 5.4 Section 3: What we learned (3 insight cards; Insight 2 leads and is visually bigger) **[confirm: order]**
+### 5.4 Section 3: What we learned (3 insight cards; Insight 1 leads and is visually bigger; order approved)
 
-1. **Insight 2 (leadership), lead card: "The app can't do the pitch for them. It has to build their confidence."**
-   - *We used to think* the hardest part was building the app, and that businesses would just get why to join.
-   - *We learned* the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store. "It's not as easy as giving them a QR code and walking out the door."
-   - *So we changed* the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs. → links to steps 3, 4, 6
-2. **Insight 1 (people): "People bid for the student, not the item."**
+1. **Insight 1 (people), lead card: "People bid to support the student before their desire for the item."**
    - *We used to think* people would bid because they wanted the items.
    - *We learned* they bid to support the community and the students, more than for the item itself.
    - *So we changed* the product to centre on the kids behind each item. → links to steps 10, 11
+2. **Insight 2 (leadership): "The app can't do the pitch for them. It has to build their confidence."**
+   - *We used to think* the hardest part was building the app, and that businesses would just get why to join.
+   - *We learned* the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store. "It's not as easy as giving them a QR code and walking out the door."
+   - *So we changed* the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs. → links to steps 3, 4, 6
 3. **Insight 3 (systems): "Remove the money, and more people can fundraise."**
    - *We used to think* fundraising meant handling money.
    - *We learned* we could partner instead: Every.org sends the money straight to the charity.
@@ -236,10 +236,10 @@ Update `PROGRESS.md` and push after each step.
 
 ## 8. Still to confirm with the user (ask, don't guess)
 
-1. **Challenge statement and "How might we"** (§5.2): approve or edit. They were drafted from the user's words.
-2. **Credit line:** how to show their name ("A project by …").
-3. **Testing panel:** cousin, brother, dad, and "parents" are mentioned. Is "mom" right for the fourth person?
-4. **Insight order:** Insight 2 (leadership) is suggested as the lead. OK?
+1. **Business feedback:** Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation are now on the testing panel (§5.3). What did they say, and did it change anything? Without their words, the site names them but gives them no "We heard" callout.
+2. **Same three businesses?** Are they the "3 local businesses" that said yes to donating (§5.5)? If so, name them there too.
+
+Answered Nov 30, 2026: challenge wording approved as written · credit is "A Catalyst Scholars Project by Olivia Shekou" · testers are dad, mom, brother, cousin and the three businesses above · Insight 1 (people) leads, headlined "People bid to support the student before their desire for the item."
 
 Already settled: solo presenter · the website format described above · hosted at `/pitch` · numbers (423 students, 3,167 followers) · past fundraiser totals unknown, so left out · 3 businesses said yes · field test over or after the Christmas break · photos not needed (app screens are the visuals).
 

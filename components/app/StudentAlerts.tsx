@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { useToast } from "@/components/app/Toast";
 import { listStudentAlerts } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
+import { money } from "@/lib/format";
 import { useViewer } from "@/lib/session";
 
 /**
@@ -14,7 +15,9 @@ import { useViewer } from "@/lib/session";
  * Only fires inside the student/bidder app (/a/...), not on business or admin screens.
  */
 export function StudentAlerts() {
-  const { studentId } = useViewer();
+  const { studentId: id, role } = useViewer();
+  // Only the student sees these: a bidder on the same device shouldn't get "+1 pt for you".
+  const studentId = role === "student" ? id : null;
   const pathname = usePathname();
   const toast = useToast();
   const shown = useRef(new Set<string>());
@@ -27,7 +30,9 @@ export function StudentAlerts() {
       toast(
         a.kind === "student_donation"
           ? `${a.businessName} donated ${a.itemTitle.toLowerCase()} because you asked! 10 pts once it's approved.`
-          : `${a.itemTitle} is approved: +10 pts, and every bid earns you 1 more.`,
+          : a.kind === "student_bid"
+            ? `New bid: ${money(a.amountCents)} on ${a.itemTitle.toLowerCase()}. +1 pt for you!`
+            : `${a.itemTitle} is approved: +10 pts, and every bid earns you 1 more.`,
       );
     }
   }, [alerts, pathname, toast]);

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   closeAuction,
+  createSquad,
+  listStudentAlerts,
+  MAX_SQUAD_SIZE,
   DataError,
   getItem,
   joinAuction,
@@ -80,5 +83,28 @@ describe("joinAuction", () => {
 
   it("rejects full last names", async () => {
     await expect(joinAuction("auc-branson", { displayName: "Olivia Smith", teamId: "team-juniors", squadId: null })).rejects.toThrow();
+  });
+});
+
+describe("friend squads", () => {
+  it("caps a squad at 5 people: you plus 4 friends", async () => {
+    const a = (await getAuction(DEMO.auctionSlug))!;
+    const sq = await createSquad("team-seniors", "The Fundraisers", "users", null);
+    for (const name of ["Ana B.", "Ben C.", "Cy D.", "Di E.", "Ed F."]) {
+      await joinAuction(a.id, { displayName: name, teamId: "team-seniors", squadId: sq.id });
+    }
+    await expect(joinAuction(a.id, { displayName: "Flo G.", teamId: "team-seniors", squadId: sq.id })).rejects.toMatchObject({
+      code: "squad_full",
+    });
+    expect(MAX_SQUAD_SIZE).toBe(5);
+  });
+});
+
+describe("student bid alerts", () => {
+  it("tells the student who secured an item about each new bid", async () => {
+    await placeBid(DEMO.bidItemId, DEMO.rivalBidderId, 15000);
+    const alerts = await listStudentAlerts(DEMO.studentId);
+    const bid = alerts.find((x) => x.kind === "student_bid");
+    expect(bid).toMatchObject({ itemId: DEMO.bidItemId, amountCents: 15000, read: false, itemTitle: "Dinner for 4" });
   });
 });

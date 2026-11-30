@@ -44,7 +44,8 @@ export class DataError extends Error {
       | "pass_unpaid"
       | "pass_expired"
       | "pass_used"
-      | "wrong_business",
+      | "wrong_business"
+      | "squad_full",
     message: string,
   ) {
     super(message);
@@ -133,10 +134,16 @@ export const joinInput = z.object({
   squadId: z.string().nullable(),
 });
 
+/** A squad is a student plus up to 4 friends in the same class. */
+export const MAX_SQUAD_SIZE = 5;
+
 /** Student joins via the auction's join link. Phase 2 also creates an anonymous session. */
 export async function joinAuction(auctionId: string, input: z.input<typeof joinInput>): Promise<Student> {
   const data = joinInput.parse(input);
   return mutate((db) => {
+    if (data.squadId && db.students.filter((s) => s.squadId === data.squadId).length >= MAX_SQUAD_SIZE) {
+      throw new DataError("squad_full", `That squad is full: ${MAX_SQUAD_SIZE} friends max`);
+    }
     const first = data.displayName.split(" ")[0]!.toLowerCase().replace(/[^a-z0-9]/g, "") || "student";
     let slug = first;
     for (let n = 2; db.students.some((s) => s.auctionId === auctionId && s.slug === slug); n++) slug = `${first}${n}`;
@@ -476,6 +483,25 @@ export async function placeBid(itemId: string, bidderId: string, amountCents: nu
         sentAt: null,
       });
     }
+    // Tell the student who secured the item that bids are coming in (feedback: they want to feel it working).
+    if (item.studentId) {
+      db.notifications.push({
+        id: newId("ntf"),
+        createdAt: at.toISOString(),
+        kind: "student_bid",
+        to: item.studentId,
+        payload: {
+          businessName: db.businesses.find((b) => b.id === item.businessId)?.name ?? "",
+          itemTitle: item.title,
+          itemId,
+          amountCents,
+          auctionId: item.auctionId,
+        },
+        status: "sent",
+        sentAt: at.toISOString(),
+        readAt: null,
+      });
+    }
     return { bid, item: { ...item }, previousLeaderId: previousLeaderId === bidderId ? null : previousLeaderId };
   });
 }
@@ -813,18 +839,22 @@ export async function listWins(auctionId: string) {
 
 export type StudentAlert = {
   id: string;
-  kind: "student_donation" | "student_item_live";
+  kind: "student_donation" | "student_item_live" | "student_bid";
   createdAt: string;
   read: boolean;
   businessName: string;
   itemTitle: string;
   itemId: string;
+  /** student_bid only: the new bid. */
+  amountCents: number | null;
 };
+
+const STUDENT_ALERT_KINDS = new Set<string>(["student_donation", "student_item_live", "student_bid"]);
 
 /** In-app alerts for a student, newest first. */
 export async function listStudentAlerts(studentId: string): Promise<StudentAlert[]> {
   return getDB()
-    .notifications.filter((n) => n.to === studentId && (n.kind === "student_donation" || n.kind === "student_item_live"))
+    .notifications.filter((n) => n.to === studentId && STUDENT_ALERT_KINDS.has(n.kind))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((n) => ({
       id: n.id,
@@ -834,6 +864,7 @@ export async function listStudentAlerts(studentId: string): Promise<StudentAlert
       businessName: String(n.payload.businessName ?? ""),
       itemTitle: String(n.payload.itemTitle ?? ""),
       itemId: String(n.payload.itemId ?? ""),
+      amountCents: typeof n.payload.amountCents === "number" ? n.payload.amountCents : null,
     }));
 }
 

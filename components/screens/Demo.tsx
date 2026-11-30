@@ -6,13 +6,28 @@ import { ChevronRight, Gavel, GraduationCap, RotateCcw, School, Store } from "lu
 import { useToast } from "@/components/app/Toast";
 import { GradientHeader, Headline, HeaderSubtitle, PageBody, SectionLabel } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { closeAuction, getAuction, getItem, isAuctionOpen, minimumNextBid, placeBid, resetDB } from "@/lib/data";
+import {
+  closeAuction,
+  donateItem,
+  getAuction,
+  getItem,
+  isAuctionOpen,
+  listStudentAlerts,
+  listWins,
+  markWinPaid,
+  minimumNextBid,
+  passCode,
+  placeBid,
+  resetDB,
+} from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
 import { DEMO } from "@/lib/mock/seed";
 import { clearViewer, setViewer, useViewer, type Role } from "@/lib/session";
 import { Screen } from "./shared";
 
 const A = DEMO.auctionSlug;
+const AS_OLIVIA = { role: "student" as const, studentId: DEMO.studentId };
+const AS_JAMIE = { role: "bidder" as const, bidderId: DEMO.bidderId };
 
 const ROLES: { role: Role; label: string; who: string; icon: typeof School; href: string; patch: Parameters<typeof setViewer>[0] }[] = [
   { role: "organizer", label: "Organizer", who: "Ms. Okafor", icon: School, href: `/admin/${A}`, patch: { role: "organizer" } },
@@ -34,11 +49,21 @@ export function Demo() {
     router.push(href);
   }
 
-  async function rivalBid() {
-    const item = await getItem(DEMO.bidItemId);
+  /** Bidding must be open for the bid steps. */
+  async function openAuction() {
     const a = await getAuction(A);
-    if (!item || !a || !isAuctionOpen(a)) return toast("Bidding is closed. Reset the demo first.", "error");
-    setViewer({ role: "bidder", bidderId: DEMO.bidderId });
+    if (!a || !isAuctionOpen(a)) {
+      toast("Bidding is closed. Reset the demo first.", "error");
+      return null;
+    }
+    return a;
+  }
+
+  async function rivalBid() {
+    const a = await openAuction();
+    const item = await getItem(DEMO.bidItemId);
+    if (!a || !item) return;
+    setViewer(AS_JAMIE);
     // Make sure Jamie has a bid in, then someone else tops it.
     if (item.leadingBidderId !== DEMO.bidderId) await placeBid(item.id, DEMO.bidderId, minimumNextBid(item, a));
     const fresh = (await getItem(item.id))!;
@@ -47,42 +72,119 @@ export function Demo() {
     router.push(`/a/${A}/items/${item.id}/outbid`);
   }
 
-  async function close() {
+  /** Step 6: show Olivia's "they donated" alert. If nobody donated in step 5, a business donates now. */
+  async function donationAlert() {
     const a = await getAuction(A);
     if (!a) return;
+    const alerts = await listStudentAlerts(DEMO.studentId);
+    if (!alerts.some((x) => x.kind === "student_donation" && !x.read)) {
+      await donateItem(a.id, DEMO.studentId, {
+        businessName: "Corte Madera Creamery",
+        title: "Ice cream party for 6",
+        retailValueCents: 6000,
+        uses: 1,
+        validDays: 90,
+        description: "Six scoops, six toppings, one very happy table.",
+        phone: "(415) 555-0150",
+      });
+    }
+    go(AS_OLIVIA, `/a/${A}/me`);
+  }
+
+  /** Step 9: show Olivia the bids coming in on the dinner she secured. */
+  async function bidAlerts() {
+    const a = await openAuction();
+    if (!a) return;
+    const alerts = await listStudentAlerts(DEMO.studentId);
+    if (!alerts.some((x) => x.kind === "student_bid" && !x.read)) {
+      for (const bidder of [DEMO.rivalBidderId, DEMO.bidderId]) {
+        const item = (await getItem(DEMO.bidItemId))!;
+        await placeBid(item.id, bidder, minimumNextBid(item, a));
+      }
+    }
+    go(AS_OLIVIA, `/a/${A}/me`);
+  }
+
+  /** Close bidding with Jamie leading the dinner, and return Jamie's win for it. */
+  async function ensureWin() {
+    const a = await getAuction(A);
+    if (!a) return null;
     if (isAuctionOpen(a)) {
-      // Make sure Jamie wins the dinner so there's a prize to pay for.
       const item = await getItem(DEMO.bidItemId);
       if (item && item.leadingBidderId !== DEMO.bidderId) await placeBid(item.id, DEMO.bidderId, minimumNextBid(item, a));
       await closeAuction(a.id);
     }
-    setViewer({ role: "bidder", bidderId: DEMO.bidderId });
-    router.push(`/a/${A}/me`);
-    toast("Bidding closed. Check Jamie's prizes.");
+    const win = (await listWins(a.id)).find((w) => w.item.id === DEMO.bidItemId && w.win.bidderId === DEMO.bidderId);
+    if (!win) toast("Someone else won the dinner. Reset the demo first.", "error");
+    return win?.win ?? null;
   }
 
-  const story: { n: number; who: string; title: string; href?: string; action?: () => void }[] = [
-    { n: 1, who: "Organizer", title: "Set up an auction", href: "/setup" },
-    { n: 2, who: "Student", title: "Join and pick a grade", href: `/a/${A}/join` },
-    { n: 3, who: "Student", title: "Show the ask card", action: () => go(ROLES[1]!.patch, `/a/${A}/ask`) },
-    { n: 4, who: "Business", title: "Scan the QR and see the pitch", href: `/give/${A}/${DEMO.studentSlug}` },
-    { n: 5, who: "Business", title: "Donate an item", href: `/give/${A}/${DEMO.studentSlug}/item` },
-    { n: 6, who: "Student", title: "Make a post", action: () => go(ROLES[1]!.patch, `/a/${A}/items/${DEMO.postItemId}/post`) },
-    { n: 7, who: "Organizer", title: "Approve posts and items", action: () => go(ROLES[0]!.patch, `/admin/${A}`) },
-    { n: 8, who: "Business", title: "Watch the impact dashboard", action: () => go(ROLES[2]!.patch, `/b/${DEMO.businessToken}`) },
-    { n: 9, who: "Bidder", title: "Bid on an item", action: () => go(ROLES[3]!.patch, `/a/${A}/items/${DEMO.bidItemId}`) },
-    { n: 10, who: "Bidder", title: "Get outbid (simulate a rival)", action: rivalBid },
-    { n: 11, who: "Everyone", title: "Check the leaderboard", href: `/a/${A}/leaderboard` },
-    { n: 12, who: "Bidder", title: "Close bidding and pay", action: close },
-    { n: 13, who: "Bidder", title: "Open a prize pass", href: `/pass/${DEMO.passToken}` },
-    { n: 14, who: "Business", title: "Scan and redeem it", action: () => go({ role: "business", businessToken: DEMO.redeemBusinessToken }, `/b/${DEMO.redeemBusinessToken}/redeem`) },
+  async function winBid() {
+    if (!(await ensureWin())) return;
+    toast("Bidding closed. Jamie won Dinner for 4!");
+    go(AS_JAMIE, `/a/${A}/me`);
+  }
+
+  async function payAndPass() {
+    const win = await ensureWin();
+    if (win) go(AS_JAMIE, `/pass/${win.passToken}`);
+  }
+
+  async function redeemAtBusiness() {
+    const win = await ensureWin();
+    if (!win) return;
+    if (win.paymentStatus !== "paid") {
+      await markWinPaid(win.id);
+      toast("Jamie paid the charity on Every.org (demo).");
+    }
+    go({ role: "business", businessToken: DEMO.redeemBusinessToken }, `/b/${DEMO.redeemBusinessToken}/redeem?code=${passCode(win.passToken)}`);
+  }
+
+  const acts: { title: string; steps: Step[] }[] = [
+    {
+      title: "1 · The student",
+      steps: [
+        { who: "Student", title: "Sign up and join your class team", href: `/a/${A}/join` },
+        { who: "Student", title: "Team up with up to 4 friends", href: `/a/${A}/join?step=team` },
+        { who: "Student", title: "Pitch a local business with your ask card", action: () => go(AS_OLIVIA, `/a/${A}/ask`) },
+      ],
+    },
+    {
+      title: "2 · The local business",
+      steps: [
+        { who: "Business", title: "Scan the QR: why it matters, how it works", href: `/give/${A}/${DEMO.studentSlug}` },
+        { who: "Business", title: "Sign up and donate an item", href: `/give/${A}/${DEMO.studentSlug}/item` },
+        { who: "Student", title: "Get the alert: they donated!", action: donationAlert },
+      ],
+    },
+    {
+      title: "3 · The bidder",
+      steps: [
+        { who: "Bidder", title: "Sign up to bid (tap a bid amount)", action: () => go({ role: "bidder", bidderId: null }, `/a/${A}/items/${DEMO.bidItemId}`) },
+        { who: "Bidder", title: "Bid on Dinner for 4 from Blue Fin", action: () => go(AS_JAMIE, `/a/${A}/items/${DEMO.bidItemId}`) },
+        { who: "Student", title: "Watch the bids come in", action: bidAlerts },
+        { who: "Bidder", title: "Win the bid", action: winBid },
+        { who: "Bidder", title: "Pay the charity, get the prize pass", action: payAndPass },
+        { who: "Business", title: "Redeem the prize at Blue Fin", action: redeemAtBusiness },
+      ],
+    },
   ];
 
+  const extras: Step[] = [
+    { who: "Organizer", title: "Set up an auction", href: "/setup" },
+    { who: "Organizer", title: "Approve posts and items", action: () => go(ROLES[0]!.patch, `/admin/${A}`) },
+    { who: "Student", title: "Make a post for the business", action: () => go(AS_OLIVIA, `/a/${A}/items/${DEMO.postItemId}/post`) },
+    { who: "Business", title: "Watch the impact dashboard", action: () => go(ROLES[2]!.patch, `/b/${DEMO.businessToken}`) },
+    { who: "Bidder", title: "Get outbid (simulate a rival)", action: rivalBid },
+    { who: "Everyone", title: "Check the leaderboard", href: `/a/${A}/leaderboard` },
+  ];
+
+  let n = 0;
   return (
     <Screen>
       <GradientHeader eyebrow="Branson Fall Auction" watermark back="/">
         <Headline highlight="demo.">Take the</Headline>
-        <HeaderSubtitle>Pick who you are, or follow the story from setup to a redeemed prize. Everything here is made-up data.</HeaderSubtitle>
+        <HeaderSubtitle>Follow one prize from a student&apos;s ask to a winner redeeming it, or pick who you are. Everything here is made-up data.</HeaderSubtitle>
       </GradientHeader>
       <PageBody>
         <section>
@@ -109,38 +211,16 @@ export function Demo() {
           </div>
         </section>
 
+        {acts.map((act, i) => (
+          <section key={act.title}>
+            <SectionLabel aside={i === 0 ? (open ? "Auction is live" : "Bidding closed") : undefined}>{act.title}</SectionLabel>
+            <StepList steps={act.steps.map((s) => ({ ...s, n: ++n }))} />
+          </section>
+        ))}
+
         <section>
-          <SectionLabel aside={open ? "Auction is live" : "Bidding closed"}>The story</SectionLabel>
-          <ol className="divide-y divide-border overflow-hidden rounded-card border border-border bg-card">
-            {story.map((s) => {
-              const body = (
-                <>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 font-display text-sm font-extrabold text-white">
-                    {s.n}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold tracking-wider text-teal-500 uppercase">{s.who}</span>
-                    <span className="block font-display font-bold text-navy-900">{s.title}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden="true" />
-                </>
-              );
-              const cls = "flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-blue-600";
-              return (
-                <li key={s.n}>
-                  {s.href ? (
-                    <Link href={s.href} className={cls}>
-                      {body}
-                    </Link>
-                  ) : (
-                    <button type="button" onClick={s.action} className={cls}>
-                      {body}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+          <SectionLabel>More screens</SectionLabel>
+          <StepList steps={extras} />
         </section>
 
         <button
@@ -161,5 +241,48 @@ export function Demo() {
         </button>
       </PageBody>
     </Screen>
+  );
+}
+
+type Step = { n?: number; who: string; title: string; href?: string; action?: () => void };
+
+function StepList({ steps }: { steps: Step[] }) {
+  const cls =
+    "flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-blue-600";
+  return (
+    <ol className="divide-y divide-border overflow-hidden rounded-card border border-border bg-card">
+      {steps.map((s) => {
+        const body = (
+          <>
+            <span
+              className={cn(
+                "grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold",
+                s.n ? "bg-navy-900 text-white" : "bg-chip text-navy-900",
+              )}
+            >
+              {s.n ?? "+"}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-bold tracking-wider text-teal-500 uppercase">{s.who}</span>
+              <span className="block font-display font-bold text-navy-900">{s.title}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden="true" />
+          </>
+        );
+        return (
+          <li key={s.title}>
+            {s.href ? (
+              <Link href={s.href} className={cls}>
+                {body}
+              </Link>
+            ) : (
+              <button type="button" onClick={s.action} className={cls}>
+                {body}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

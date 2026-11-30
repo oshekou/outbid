@@ -172,7 +172,9 @@ export type NotificationKind =
   /** In-app, to a student: a business they asked has donated (feedback: students want to know it worked). */
   | "student_donation"
   /** In-app, to a student: the organizer approved their item and bidding is open. */
-  | "student_item_live";
+  | "student_item_live"
+  /** In-app, to a student: someone bid on an item they secured (feedback: they want to feel it working). */
+  | "student_bid";
 
 export type Notification = Row & {
   kind: NotificationKind;

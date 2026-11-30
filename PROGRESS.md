@@ -2,6 +2,20 @@
 
 Running log against `BUILD_PLAN.md`. Newest at the top.
 
+## Demo story reordered + friend squads + bid alerts (Nov 30)
+
+- `/demo` now follows one prize in three acts: **student** (sign up and join your class,
+  team up with up to 4 friends, pitch a business with the ask card) → **business** (scan the QR,
+  sign up and donate, student gets the "they donated" alert) → **bidder** (sign up, bid on
+  Dinner for 4, student watches bids come in, win, pay the charity and get the pass, redeem at
+  Blue Fin). Organizer setup/approval, posts, dashboard, outbid and leaderboard moved to "More screens".
+- Join is two steps: name + class, then "Team up" (join a squad, start one, or go solo).
+  Squads cap at 5 (`MAX_SQUAD_SIZE`: you + 4 friends); full squads show "Full".
+- New `student_bid` alert on every bid for an item the student secured: a toast in the app and a
+  grouped line on Me ("2 new bids on Dinner for 4, now $160. +2 pts").
+- Redeem reads `?code=` and looks the pass up straight away.
+- Tests: 19 passing (adds squad cap and bid alert).
+
 ## Pitch website (L+D Expedition, rubric items 1–4)
 
 **Planned, not built.** Full plan with all collected content: `PITCH_BUILD_PLAN.md`.

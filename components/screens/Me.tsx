@@ -54,6 +54,12 @@ export function Me() {
   const alerts = useData(async () => (viewer.studentId ? listStudentAlerts(viewer.studentId) : []), [viewer.studentId]);
   const asks = useData(async () => (viewer.studentId ? listStudentAsks(viewer.studentId) : []), [viewer.studentId]);
   const unread = alerts?.filter((a) => !a.read) ?? [];
+  // Several new bids on one item show as one line: "3 new bids on Dinner for 4, now $180".
+  const bidCounts = new Map<string, number>();
+  for (const a of unread) if (a.kind === "student_bid") bidCounts.set(a.itemId, (bidCounts.get(a.itemId) ?? 0) + 1);
+  const shownAlerts = unread.filter(
+    (a) => a.kind !== "student_bid" || unread.find((x) => x.kind === "student_bid" && x.itemId === a.itemId) === a,
+  );
 
   // Show "New" for a moment, then mark the alerts as seen.
   useEffect(() => {
@@ -120,13 +126,18 @@ export function Me() {
             </Link>
             {unread.length > 0 ? (
               <ul className="space-y-2" aria-label="New">
-                {unread.map((a) => (
+                {shownAlerts.map((a) => (
                   <li key={a.id} className="animate-fade-in flex items-start gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-3">
                     <BellRing className="mt-0.5 size-5 shrink-0 text-green-700" aria-hidden="true" />
                     <p className="text-[0.95rem] leading-snug text-navy-900">
                       {a.kind === "student_donation" ? (
                         <>
                           <strong>{a.businessName}</strong> donated {a.itemTitle.toLowerCase()} because you asked. You get <strong>10 pts</strong> once the organizer approves it.
+                        </>
+                      ) : a.kind === "student_bid" ? (
+                        <>
+                          {bidCounts.get(a.itemId)! > 1 ? `${bidCounts.get(a.itemId)} new bids` : "A new bid"} on <strong>{a.itemTitle}</strong>, now{" "}
+                          <strong>{money(a.amountCents)}</strong>. That&apos;s <strong>+{bidCounts.get(a.itemId)} pt{bidCounts.get(a.itemId)! > 1 ? "s" : ""}</strong> for you. It&apos;s working!
                         </>
                       ) : (
                         <>

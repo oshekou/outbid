@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, CircleCheck, CircleX, ScanLine, Store, Tag, Ticket, User } from "lucide-react";
 import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
 import { NotFound, ScreenSkeleton } from "@/components/app/States";
@@ -32,6 +33,16 @@ export function Redeem() {
   const [code, setCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [redeemed, setRedeemed] = useState(false);
+  // `?code=ABC123` looks the pass up straight away (the demo uses this to land on the found item).
+  const preset = useSearchParams().get("code");
+  const presetDone = useRef(false);
+  useEffect(() => {
+    if (!preset || !business || presetDone.current) return;
+    presetDone.current = true;
+    setCode(preset);
+    void check(preset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset, business]);
 
   if (business === undefined) return <ScreenSkeleton />;
   if (!business) return <NotFound what="business" />;

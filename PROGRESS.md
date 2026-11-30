@@ -2,6 +2,17 @@
 
 Running log against `BUILD_PLAN.md`. Newest at the top.
 
+## Pitch website (L+D Expedition, rubric items 1–4)
+
+**Planned, not built.** Full plan with all collected content: `PITCH_BUILD_PLAN.md`.
+A readable story page at `/pitch` that walks through 15 live app screens, with the
+testing feedback that changed each one. Start from its Appendix C prompt.
+
+App changes already made from testing feedback (Nov 30): student shown on every item
+and "By student" browsing; ask-card cheat sheet and tips; "Why it matters" / "How it works"
+on the business landing page; student alerts and "My asks"; real numbers (423 students,
+3,167 followers).
+
 ## Phase 1: Frontend prototype (mock data)
 
 ### Done: step 4 (all screens) + app polish

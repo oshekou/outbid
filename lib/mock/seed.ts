@@ -65,7 +65,7 @@ export function buildSeed(now: Date = new Date()): DB {
     socialHandle: "@bransonschool",
     approverName: "Ms. Okafor",
     reachFamilies: 430,
-    reachFollowers: 6200,
+    reachFollowers: 3167, // @bransonschool Instagram followers (confirmed by the team, Nov 2026)
     organizerId: "usr-okafor",
   };
 

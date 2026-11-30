@@ -137,8 +137,7 @@ Live at https://outbid-eta.vercel.app (Vercel deploys this branch on every push)
   The mockups' Gott's Roadside and Marin Joe's are real businesses, so they're not in the seed.
   Items have no photos; screens will use generated placeholder art + a logo tile until uploads exist.
 - **Charity list is placeholder.** EINs are `00-000000x`, not real. Phase 3 swaps in Every.org search.
-- **Bull watermark** is a simple SVG stand-in; there's no mascot file in `design/brand/`.
-  Send the real art if you have it.
+- **Bull watermark** is the team's bull logo (`public/brand/bull.png`, Nov 30), shown faintly in gradient headers.
 - **Team-card jerseys (screen 02)** aren't separate assets either; they only exist inside the mockup PNG.
 - Starting bid defaults to 40% of retail rounded to $5, increment $10 (open question 5's suggestion).
 - One item ("Burger night for 2") is seeded as already won and paid so the prize pass and redeem

@@ -214,7 +214,8 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 
 ### Numbers
 - **Branson: 423 students** (confirmed by the team). Shown to businesses as "423 Branson students".
-- **@bransonschool Instagram: 3,167 followers** (confirmed by the team). Shown to businesses as "3.2k school followers".
+- **@bransonschool Instagram: 3,167 followers** (confirmed by the team).
+- Past fundraiser totals: **not known**, so leave them out of the pitch. Use enrollment and followers for scale. Shown to businesses as "3.2k school followers".
 
 ### Background worth mentioning
 - The team has **prior experience with the Every.org platform** from a previous product, **Netty Miracles**. That's why paying the charity directly was a realistic choice, not a guess.

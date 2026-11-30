@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Crown, Megaphone } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Crown, Megaphone } from "lucide-react";
 import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
 import { NotFound, ScreenSkeleton } from "@/components/app/States";
 import { useToast } from "@/components/app/Toast";
@@ -26,6 +27,7 @@ import {
 import {
   DataError,
   getItemDetail,
+  getStudentSummary,
   isAuctionOpen,
   listBids,
   minimumNextBid,
@@ -34,7 +36,7 @@ import {
   recordItemView,
 } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
-import { money, timeAgo, timeLeft } from "@/lib/format";
+import { money, plural, timeAgo, timeLeft } from "@/lib/format";
 import { useViewer } from "@/lib/session";
 import { BidderSignIn } from "./BidderSignIn";
 import { Amount, Screen, useRouteParams } from "./shared";
@@ -44,6 +46,11 @@ export function ItemDetail() {
   const { auction: slug, item: itemId } = useRouteParams<"auction" | "item">();
   const detail = useData(() => getItemDetail(itemId), [itemId]);
   const bids = useData(() => listBids(itemId), [itemId]);
+  // The student behind the item: some bidders come to support a particular student.
+  const backer = useData(
+    async () => (detail?.student ? getStudentSummary(detail.student.id) : null),
+    [detail?.student?.id, detail?.item.bidCount],
+  );
   const viewer = useViewer();
   const toast = useToast();
   const [choice, setChoice] = useState<string | null>(null);
@@ -122,6 +129,30 @@ export function ItemDetail() {
             {open ? timeLeft(auction.closesAt) : item.status === "pending" ? "Awaiting approval" : "Bidding closed"}
           </span>
         </ItemArt>
+
+        {backer ? (
+          <Link
+            href={`/a/${slug}?student=${backer.student.slug}`}
+            className="flex items-center gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-3.5 transition hover:brightness-[0.98] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            <Avatar name={backer.student.displayName} tone="gradient" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-extrabold tracking-[0.14em] text-green-700 uppercase">Support a student</span>
+              <span className="block font-display text-lg leading-tight font-extrabold text-navy-900">
+                {backer.student.displayName} secured this
+              </span>
+              <span className="block text-sm leading-snug text-ink-500">
+                {backer.team.kind === "grade" ? backer.team.name : "Faculty & Staff"}
+                {backer.squad ? ` · ${backer.squad.name}` : ""} · {backer.points} pts · {plural(backer.items.filter((i) => i.status !== "pending").length, "item")}
+              </span>
+              <span className="mt-1 block text-sm leading-snug text-navy-900">
+                Every bid here earns {backer.student.displayName.split(" ")[0]} a point for{" "}
+                {backer.team.kind === "grade" ? `the ${backer.team.name}` : "the teachers"}.
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-navy-800" aria-hidden="true" />
+          </Link>
+        ) : null}
 
         <p className="text-[1.05rem] leading-snug text-ink-500">
           {item.description} Valid for {item.validDays} days

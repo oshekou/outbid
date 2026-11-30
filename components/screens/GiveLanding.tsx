@@ -50,7 +50,7 @@ export function GiveLanding() {
       </GradientHeader>
       <PageBody>
         <StatRow>
-          <StatTile value={auction.reachFamilies || "—"} label={`${auction.schoolName} families`} />
+          <StatTile value={auction.reachStudents || "—"} label={`${auction.schoolName} students`} />
           <StatTile value={auction.reachFollowers ? compact(auction.reachFollowers) : "—"} label="School followers" />
           <StatTile value="$0" label="Cost to you" />
         </StatRow>

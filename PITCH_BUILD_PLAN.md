@@ -68,7 +68,7 @@ Each part below lists: **what judges look for → the content that proves it →
 | [ ] **The challenge in one sentence**, ideally as "How might we…" | Team | *Draft (confirm):* "How might we raise more money for a local charity in a way that gets students involved and gives local businesses something back?" |
 | [ ] **What happens today**: how the school fundraises now and what goes wrong (low turnout, paper bid sheets, the same few families, volunteers burning out…) | Team, from your research | Needs a real example or a photo. Don't guess |
 | [ ] **Who it affects**: name the groups and one sentence on each one's problem | Team | *Draft (confirm)* from the app's four roles: students (no real way to lead), local businesses (donate and get no visibility), families and community (fundraisers feel like a chore), the charity (unpredictable money) |
-| [ ] **Why it matters here**: one fact or number about your school or community | Team | Examples: what the last auction raised, how many families, how much the food bank needs. **Confirmed:** @bransonschool has **3,167** Instagram followers. Families figure (430) still to confirm |
+| [ ] **Why it matters here**: one fact or number about your school or community | Team | Examples: what the last auction raised, how many families, how much the food bank needs. **Confirmed:** @bransonschool has **3,167** Instagram followers. **Confirmed:** Branson has **423 students** (shown instead of the mockup's "430 families") |
 | [ ] **One image** that shows the problem (a photo of today's event or bid sheets, or a quote) | Team | Photos with students in them need the school's OK (open question 3 in `BUILD_PLAN.md`) |
 
 **Write-up target:** no more than 60 words on screen. The rest goes in speaker notes.
@@ -189,7 +189,7 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 2. **Who presents which section?** Put names in the speaker notes.
 3. **Have you run a user test with the prototype yet?** If not, schedule one before content lock. Section 2 is much stronger with it.
 4. **Which 2–3 design-thinking moments** (section 2b) are the most true and interesting?
-5. ~~Are the mockup numbers real?~~ Followers: **3,167** (confirmed). Families (430): still to confirm.
+5. ~~Are the mockup numbers real?~~ Followers: **3,167** (confirmed). Students: **423** (confirmed; replaces "430 families").
 6. **Photo consent:** can any photos with students in them be shown publicly?
 7. **Pitch date and the device you'll present on**, so we can test on the real setup.
 
@@ -213,6 +213,7 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 | 6 | Team | **Student privacy**: first name + last initial, or first name only | Join form already accepts either; nothing else about students is collected | Built |
 
 ### Numbers
+- **Branson: 423 students** (confirmed by the team). Shown to businesses as "423 Branson students".
 - **@bransonschool Instagram: 3,167 followers** (confirmed by the team). Shown to businesses as "3.2k school followers".
 
 ### Background worth mentioning

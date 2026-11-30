@@ -752,7 +752,7 @@ export async function createAuction(input: {
       minIncrementCents: 1000,
       socialHandle: input.socialHandle,
       approverName: input.approverName,
-      reachFamilies: 0,
+      reachStudents: 0,
       reachFollowers: 0,
       organizerId: "usr-organizer",
     };

@@ -148,7 +148,7 @@ Screens with no mockup that the app still needs. Design them to match the others
 
 Postgres tables. All have `id uuid`, `created_at`. Money is integer cents.
 
-- **auctions**: `slug`, `name`, `school_name`, `opens_at`, `closes_at`, `status` (draft, live, closed, settled), `nonprofit_slug`, `nonprofit_name`, `nonprofit_ein`, `everyorg_fundraiser_id`, `allow_custom_squads`, `min_increment_cents` (default 1000), `social_handle`, `approver_name`, `reach_families`, `reach_followers`, `organizer_id`
+- **auctions**: `slug`, `name`, `school_name`, `opens_at`, `closes_at`, `status` (draft, live, closed, settled), `nonprofit_slug`, `nonprofit_name`, `nonprofit_ein`, `everyorg_fundraiser_id`, `allow_custom_squads`, `min_increment_cents` (default 1000), `social_handle`, `approver_name`, `reach_students`, `reach_followers`, `organizer_id`
 - **teams**: `auction_id`, `name` ("Class of 2027"), `label` ("Seniors"), `kind` (grade, faculty), `sort_order`
 - **squads**: `team_id`, `name`, `icon`, `created_by`
 - **students**: `auction_id`, `team_id`, `squad_id` (nullable), `display_name` (first name + last initial only), `slug`, `user_id` (nullable)

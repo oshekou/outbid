@@ -7,7 +7,7 @@
 import { buildSeed } from "../mock/seed";
 import type { DB } from "../types";
 
-const STORAGE_KEY = "outbid:mock-db:v1";
+const STORAGE_KEY = "outbid:mock-db:v2"; // bump when the seed shape changes so old demos reload
 
 let db: DB | null = null;
 const listeners = new Set<() => void>();

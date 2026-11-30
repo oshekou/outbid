@@ -26,7 +26,7 @@ export type Auction = Row & {
   minIncrementCents: Cents;
   socialHandle: string | null;
   approverName: string | null;
-  reachFamilies: number;
+  reachStudents: number;
   reachFollowers: number;
   organizerId: string;
 };

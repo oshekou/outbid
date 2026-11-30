@@ -332,10 +332,10 @@ function ChangeCallout({ change, compact }: { change: Change; compact?: boolean 
     <div className={cn("rounded-card border-[1.5px] border-lime-400 bg-lime-50", compact ? "px-4 py-3" : "px-5 py-4")}>
       <p className="font-display text-xs font-bold tracking-[0.12em] text-ink-500 uppercase">Feedback from: {change.who}</p>
       <p className={cn("mt-1.5 leading-snug text-navy-900", text)}>
-        <span className="font-display font-extrabold text-green-700">We heard:</span> {change.heard}
+        <span className="font-display font-extrabold text-green-700">I heard:</span> {change.heard}
       </p>
       <p className={cn("mt-2 leading-snug text-navy-900", text)}>
-        <span className="font-display font-extrabold text-teal-500">So we changed:</span> {change.changed}
+        <span className="font-display font-extrabold text-teal-500">So I changed:</span> {change.changed}
       </p>
     </div>
   );
@@ -443,9 +443,9 @@ function DesignSlide({ ctx, part, showPanel }: { ctx: SlideCtx; part: typeof bid
 
 function InsightRows({ insight, big }: { insight: Insight; big?: boolean }) {
   const rows: [string, string][] = [
-    ["We used to think", insight.usedToThink],
-    ["We learned", insight.learned],
-    ["So we changed", insight.changed],
+    ["I used to think", insight.usedToThink],
+    ["I learned", insight.learned],
+    ["So I changed", insight.changed],
   ];
   return (
     <dl className={cn("grid gap-4", big && "lg:grid-cols-3 lg:gap-6")}>
@@ -454,7 +454,7 @@ function InsightRows({ insight, big }: { insight: Insight; big?: boolean }) {
           <dt className="font-display text-sm font-bold tracking-[0.12em] text-teal-500 uppercase">{k}</dt>
           <dd className={cn("mt-1 leading-snug text-navy-900", big ? "text-[clamp(1.05rem,1.4vw,1.3rem)]" : "text-[1.02rem]")}>
             {v}
-            {k === "We learned" && insight.quote ? <q className="mt-1.5 block font-semibold text-navy-800 italic">{insight.quote}</q> : null}
+            {k === "I learned" && insight.quote ? <q className="mt-1.5 block font-semibold text-navy-800 italic">{insight.quote}</q> : null}
           </dd>
         </div>
       ))}
@@ -478,7 +478,7 @@ function InsightLeadSlide({ ctx }: { ctx: SlideCtx }) {
     <Frame className="justify-center gap-6">
       <div>
         <Eyebrow>3 · Key insights and learning</Eyebrow>
-        <Title highlight="learned.">What we</Title>
+        <Title highlight="learned.">What I</Title>
       </div>
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
         <article className="rounded-[28px] bg-navy-900 px-7 py-7 text-white lg:px-10 lg:py-9">
@@ -502,7 +502,7 @@ function InsightsMoreSlide({ ctx }: { ctx: SlideCtx }) {
     <Frame className="justify-center gap-6">
       <div>
         <Eyebrow>3 · Key insights and learning</Eyebrow>
-        <Title highlight="learned.">What else we</Title>
+        <Title highlight="learned.">What else I</Title>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         {insights.slice(1).map((ins, i) => (

@@ -64,8 +64,8 @@ Judges score each item 1–4 on **clarity, depth of learning and thoughtful use 
 | Rubric item | Rubric time | Judges look for | How the site delivers it | Word budget on page |
 |---|---|---|---|---|
 | **1. Challenge and Context** | 30–45 s | clarity of the challenge · who it affects · why it matters to the school or community | One short section: challenge statement, "How might we", 4 groups it affects, Branson's numbers | ≤ 110 words |
-| **2. Using Design Thinking** | 1–1.5 min | empathy, inquiry, prototyping, iteration · moments the process changed decisions · learning through testing | The **live walkthrough** (§4): 15 app screens in order, with a "**We heard → so we changed**" callout on the 5 steps that feedback changed. Opens with who tested it and how | ≤ 60 words per step; feedback callouts ≤ 45 words |
-| **3. Key Insights and Learning** (most important) | ~2 min | 2–3 meaningful insights · about people, systems or leadership · shifts in thinking | 3 insight cards, each "We used to think → We learned → So we changed", each linking back to the walkthrough step that shows it. Insight 1 (people) leads | ≤ 90 words per insight |
+| **2. Using Design Thinking** | 1–1.5 min | empathy, inquiry, prototyping, iteration · moments the process changed decisions · learning through testing | The **live walkthrough** (§4): 15 app screens in order, with a "**I heard → so I changed**" callout on the 5 steps that feedback changed. Opens with who tested it and how | ≤ 60 words per step; feedback callouts ≤ 45 words |
+| **3. Key Insights and Learning** (most important) | ~2 min | 2–3 meaningful insights · about people, systems or leadership · shifts in thinking | 3 insight cards, each "I used to think → I learned → So I changed", each linking back to the walkthrough step that shows it. Insight 1 (people) leads | ≤ 90 words per insight |
 | **4. Impact and What Comes Next** | ~45 s | what has already shifted · the first step · open questions | "Already happening" (3 businesses, excited students), 2 next steps with timing, 3 open questions | ≤ 120 words |
 
 **Rules that apply everywhere:** clarity over polish · depth over coverage · not a recap of milestones · no step-by-step "and then we…" history. The walkthrough shows *the product as the user experiences it*, with learning attached, which is not the same thing as a timeline.
@@ -81,9 +81,9 @@ Judges score each item 1–4 on **clarity, depth of learning and thoughtful use 
 1. **Hero:** Outbid logo, the one-line pitch, "A project by [first name + last initial]" (ask the user how to credit themselves), and a "Start" scroll cue.
 2. **§1 The challenge**
 3. **§2 How we designed it**
-   - 2a. Who we listened to (family testers and three local businesses, see §5.3)
+   - 2a. Who I listened to (family testers and three local businesses, see §5.3)
    - 2b. **The walkthrough:** 15 steps, grouped into 5 acts (Set up → Ask → Donate → Bid → Win and redeem)
-4. **§3 What we learned:** 3 insights
+4. **§3 What I learned:** 3 insights
 5. **§4 What's next**
 6. **Footer:** "Try the full demo" → `/demo` · credits · "Built with Next.js, Vercel and Every.org"
 
@@ -93,7 +93,7 @@ A slim **progress nav** (1 Challenge · 2 Design · 3 Insights · 4 Next) sticks
 
 - **Desktop (≥ 1024px): scrollytelling.** The left column holds the step text; the right column holds a **sticky phone** (the same bezel style as `components/app/DeviceFrame.tsx`) showing the **live app screen** for the step in view. Scrolling to the next step swaps the phone to that screen with a quick crossfade.
 - **Tablet and phone (< 1024px):** each step stacks as text, then a **static screenshot** of the screen in a small phone frame, then an "Open this screen live" button that opens the real screen in a bottom sheet (or a new tab).
-- Each step shows: step number and act, **who** is using the app (Organizer / Student / Business / Bidder chip), a 1–3 sentence explanation, and, on the 5 changed steps, a lime **"We heard → so we changed"** callout naming who gave the feedback.
+- Each step shows: step number and act, **who** is using the app (Organizer / Student / Business / Bidder chip), a 1–3 sentence explanation, and, on the 5 changed steps, a lime **"I heard → so I changed"** callout naming who gave the feedback.
 - `prefers-reduced-motion`: no crossfade or animated scrolling.
 
 ### Visual style
@@ -130,11 +130,11 @@ Tokens and ids come from `DEMO` in `lib/mock/seed.ts`. Check them there rather t
 
 | Step | Callout |
 |---|---|
-| 3 | **We heard:** my younger cousin and brother said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say. **So we changed:** a 3-point cheat sheet and tips on every ask card, and we encourage going in pairs. |
-| 4 | **We heard:** "doing good" alone won't convince a business owner. **So we changed:** the page the business lands on now explains why it matters and what they get, so the student doesn't have to say it all out loud. |
-| 6 | **We heard:** the student who asked would want to know the store actually followed through. **So we changed:** an alert the moment the business donates, and a "My asks" list. |
-| 10 | **We heard:** my parents said they might not want any particular item or restaurant, but they'd bid to support the kid behind it. **So we changed:** you can now browse by student. |
-| 11 | **We heard:** my dad said bidding was straightforward, but people may want to support a kid more than win an item. **So we changed:** every item shows the student who secured it, their grade and their points. |
+| 3 | **I heard:** my younger cousin and brother said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say. **So I changed:** a 3-point cheat sheet and tips on every ask card, and the app encourages going in pairs. |
+| 4 | **I heard:** "doing good" alone won't convince a business owner. **So I changed:** the page the business lands on now explains why it matters and what they get, so the student doesn't have to say it all out loud. |
+| 6 | **I heard:** the student who asked would want to know the store actually followed through. **So I changed:** an alert the moment the business donates, and a "My asks" list. |
+| 10 | **I heard:** my parents said they might not want any particular item or restaurant, but they'd bid to support the kid behind it. **So I changed:** you can now browse by student. |
+| 11 | **I heard:** my dad said bidding was straightforward, but people may want to support a kid more than win an item. **So I changed:** every item shows the student who secured it, their grade and their points. |
 
 ---
 
@@ -161,26 +161,26 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 
 ### 5.3 Section 2: How we designed it
 
-**2a. Who we listened to** (≤ 60 words): "I built a clickable prototype and tested it with my **younger cousin and brother** (the students who'd do the asking), my **dad and mom** (the families who'd bid), and **three local businesses: Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation**. Their feedback changed five screens. You'll see each change below, marked *We heard → so we changed*." **[confirm: what the businesses said, see §8]**
+**2a. Who I listened to** (≤ 60 words): "I built a clickable prototype and tested it with my **younger cousin and brother** (the students who'd do the asking), my **dad and mom** (the families who'd bid), and **three local businesses: Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation**. Their feedback changed five screens. You'll see each change below, marked *I heard → so I changed*." **[confirm: what the businesses said, see §8]**
 
 **2b. The walkthrough:** §4. Intro line: "Here's the whole journey, using the real app. Scroll, and the phone follows along."
 
 **Also worth one line in 2a or step 1** (Insight 3 background): "Paying the charity directly wasn't a guess: I'd already worked with the Every.org platform on a previous product, *Netty Miracles*."
 
-### 5.4 Section 3: What we learned (3 insight cards; Insight 1 leads and is visually bigger; order approved)
+### 5.4 Section 3: What I learned (3 insight cards; Insight 1 leads and is visually bigger; order approved)
 
 1. **Insight 1 (people), lead card: "People bid to support the student before their desire for the item."**
-   - *We used to think* people would bid because they wanted the items.
-   - *We learned* they bid to support the community and the students, more than for the item itself.
-   - *So we changed* the product to centre on the kids behind each item. → links to steps 10, 11
+   - *I used to think* people would bid because they wanted the items.
+   - *I learned* they bid to support the community and the students, more than for the item itself.
+   - *So I changed* the product to centre on the kids behind each item. → links to steps 10, 11
 2. **Insight 2 (leadership): "The app can't do the pitch for them. It has to build their confidence."**
-   - *We used to think* the hardest part was building the app, and that businesses would just get why to join.
-   - *We learned* the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store. "It's not as easy as giving them a QR code and walking out the door."
-   - *So we changed* the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs. → links to steps 3, 4, 6
+   - *I used to think* the hardest part was building the app, and that businesses would just get why to join.
+   - *I learned* the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store. "It's not as easy as giving them a QR code and walking out the door."
+   - *So I changed* the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs. → links to steps 3, 4, 6
 3. **Insight 3 (systems): "Remove the money, and more people can fundraise."**
-   - *We used to think* fundraising meant handling money.
-   - *We learned* we could partner instead: Every.org sends the money straight to the charity.
-   - *So we changed:* making that step seamless made it much easier for people to go out and raise money. → links to steps 1, 13, 14
+   - *I used to think* fundraising meant handling money.
+   - *I learned* I could partner instead: Every.org sends the money straight to the charity.
+   - *So I changed:* making that step seamless made it much easier for people to go out and raise money. → links to steps 1, 13, 14
 
 ### 5.5 Section 4: What's next (≤ 120 words)
 
@@ -257,7 +257,7 @@ Update `PROGRESS.md` and push after each step.
 
 ## 8. Still to confirm with the user (ask, don't guess)
 
-1. **Business feedback:** Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation are now on the testing panel (§5.3). What did they say, and did it change anything? Without their words, the site names them but gives them no "We heard" callout.
+1. **Business feedback:** Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation are now on the testing panel (§5.3). What did they say, and did it change anything? Without their words, the site names them but gives them no "I heard" callout.
 2. **Same three businesses?** Are they the "3 local businesses" that said yes to donating (§5.5)? If so, name them there too.
 
 Answered Nov 30, 2026: challenge wording approved as written · credit is "A Catalyst Scholars Project by Olivia Shekou" · testers are dad, mom, brother, cousin and the three businesses above · Insight 1 (people) leads, headlined "People bid to support the student before their desire for the item."

@@ -168,7 +168,7 @@ export const CHAPTERS: TourChapter[] = [
         title: "The feedback loop",
         body: [
           "When a business scans the code and donates, Olivia hears straight away, and the donation shows up in “My asks” with its bids.",
-          "Students told us in testing that they wanted to know their ask had worked. Now they see it.",
+          "Students told me in testing that they wanted to know their ask had worked. Now they see it.",
         ],
         tryIt: "Look at the “New” alert and “My asks”.",
         as: "Olivia S., student",

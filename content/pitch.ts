@@ -24,7 +24,7 @@ export type LiveScreen = {
   label: string;
 };
 
-/** "We heard → so we changed": one per screen that testing changed. */
+/** "I heard → so I changed": one per screen that testing changed. */
 export type Change = {
   who: string;
   heard: string;
@@ -99,7 +99,7 @@ export const asking = {
       who: "Cousin and brother",
       heard:
         "my younger cousin and brother said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say.",
-      changed: "a 3-point cheat sheet and tips on every ask card, and we encourage going in pairs.",
+      changed: "a 3-point cheat sheet and tips on every ask card, and the app encourages going in pairs.",
       screen: { src: `/a/${A}/ask?tips=open`, label: "Ask card + tips" },
     },
     {
@@ -155,7 +155,7 @@ export const insights: Insight[] = [
     headline: "Remove the money, and more people can fundraise.",
     usedToThink: "fundraising meant handling money.",
     learned:
-      "we could partner instead: Every.org sends the money straight to the charity. I'd already worked with Every.org on a previous product, Netty Miracles.",
+      "I could partner instead: Every.org sends the money straight to the charity. I'd already worked with Every.org on a previous product, Netty Miracles.",
     changed: "making that step seamless made it much easier for people to go out and raise money.",
   },
 ];
@@ -177,7 +177,7 @@ export const next = {
   ],
   questions: [
     "Will Every.org's automatic tax receipt work for an auction win, where the winner gets something back?",
-    "How should we support students going in pairs, for example by sharing credit?",
+    "How should I support students going in pairs, for example by sharing credit?",
     "Should families be able to give directly to support a student, without bidding on an item?",
   ],
   demoHref: "/demo",

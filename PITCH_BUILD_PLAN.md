@@ -219,6 +219,12 @@ Content stays in one file (`content/pitch.ts`), separate from layout, so the tea
 - **Who it affects:** everyone in the community. Students build leadership and confidence and direct money to causes they care about; businesses get visibility and customers; families and neighbors get a fun way to give; charities get the money directly. "A win across the board."
 - **Charity:** the SF-Marin Food Bank is only the demo example. Students choose from 1M+ nonprofits through Every.org. *Caveat for questions:* the prototype's charity search uses a sample list; live Every.org search comes in Phase 3.
 
+### Section 3: Key insights (team's words, Nov 30)
+
+1. **People: people bid for the student, not the item.** We used to think people would bid because they wanted the items. We realized they bid to support the community and the students, more than for the item itself. That changed how we build: the product now centres on the kids behind each item (student on every item, browse by student).
+2. **Leadership: the app's job is to give students a framework and confidence, not to do the pitch for them.** We thought businesses would just understand why to get involved, and that the hardest part would be building the app. The hardest part is getting teens to want to do charitable fundraising, and making walking into a business less intimidating. "It's not as easy as giving them a QR code and walking out the door." Students need to give a short pitch, and the website has to back it up. Working **in pairs** breaks down the intimidation; the materials in front of them (cheat sheet, landing page) help them pitch properly. *Suggested as the lead insight.*
+3. **Systems: partner on the money instead of touching it.** We used to think fundraising meant handling money. We realized we could partner with Every.org so the money goes straight to the charity. Making that step seamless made it much easier for people to go out and raise money.
+
 ### Numbers
 - **Branson: 423 students** (confirmed by the team). Shown to businesses as "423 Branson students".
 - **@bransonschool Instagram: 3,167 followers** (confirmed by the team).

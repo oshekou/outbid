@@ -31,7 +31,7 @@ export type FairIdea = {
  */
 export const FAIR_IDEAS: FairIdea[] = [
   { name: "iFLY", kind: "Indoor skydiving", logo: null },
-  { name: "Seaplane Adventures", kind: "Scenic seaplane flight · Sausalito", logo: null },
+  { name: "Seaplane Adventures", kind: "Fly in a seaplane over the bay", logo: null },
   { name: "Peacock Gap Golf Club", kind: "Tee time · San Rafael", logo: null },
   { name: "Flyte Racquet Club", kind: "Pickleball gear + a day pass", logo: null },
   { name: "Gravity Vault", kind: "Rock climbing", logo: null },

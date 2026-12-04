@@ -1,7 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BellRing, Check, Crown, Gavel, GraduationCap, HeartHandshake, School, ShieldCheck, Store, Users } from "lucide-react";
+import {
+  BellRing,
+  Check,
+  Crown,
+  Gavel,
+  GraduationCap,
+  HeartHandshake,
+  School,
+  ShieldCheck,
+  Star,
+  Store,
+  User,
+  Users,
+} from "lucide-react";
 import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
 import { useToast } from "@/components/app/Toast";
 import {
@@ -16,20 +29,20 @@ import {
   ProgressSteps,
   SecondaryButton,
   SectionLabel,
+  TextArea,
   TextField,
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { CHARITY, FAIR_BUSINESSES, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
-import type { FairRole, FairState } from "@/lib/fair/logic";
+import type { FairRole, FairState, Person, WouldUse } from "@/lib/fair/logic";
 import { timeAgo } from "@/lib/format";
 
-type Step = "welcome" | "vote" | "voted" | "bid" | "done";
+type Step = "welcome" | "vote" | "voted" | "bid" | "feedback" | "done";
 
 const DEVICE_KEY = "outbid:fair-device";
-const ROLE_KEY = "outbid:fair-role";
 const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 
-// ── This phone's id and role (localStorage, read without effects) ────────
+// ── This phone's random id (localStorage, read without effects) ──────────
 
 let deviceCache: string | null = null;
 function getDevice(): string {
@@ -50,22 +63,24 @@ function useDevice() {
   return useSyncExternalStore(noop, getDevice, () => "");
 }
 
-/** The fair app: learn about Outbid, vote on businesses to ask, then try bidding. */
+type PostResult = { ok: true; state: FairState } | { ok: false; error: string; state?: FairState };
+
+async function post(path: string, payload: unknown): Promise<PostResult> {
+  try {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const body = await res.json();
+    return res.ok ? { ok: true, state: body as FairState } : { ok: false, error: body.error ?? "Something went wrong. Try again.", state: body.state };
+  } catch {
+    return { ok: false, error: "No connection. Try again in a moment." };
+  }
+}
+
+/** The fair app: learn about Outbid, add a name, vote on businesses, try bidding, leave feedback. */
 export function FairApp() {
   const device = useDevice();
   const toast = useToast();
   const [step, setStep] = useState<Step>("welcome");
-  const [role, setRoleState] = useState<FairRole | null>(null);
   const [state, setState] = useState<FairState | null>(null);
-
-  const setRole = (r: FairRole) => {
-    setRoleState(r);
-    try {
-      localStorage.setItem(ROLE_KEY, r);
-    } catch {
-      /* ignore */
-    }
-  };
 
   const refresh = useCallback(async () => {
     if (!device) return;
@@ -94,60 +109,54 @@ export function FairApp() {
     window.scrollTo({ top: 0 });
   };
 
-  const progress = step === "welcome" ? 1 : step === "vote" || step === "voted" ? 2 : 3;
+  const person = state?.me?.person ?? null;
+  const progress = { welcome: 1, vote: 2, voted: 2, bid: 3, feedback: 4, done: 4 }[step];
+  const common: Common = { device, progress, onError: (m: string) => toast(m, "error") };
 
   return (
     <PageShell className="animate-screen-in">
       {step === "welcome" ? (
         <Welcome
-          role={role}
-          onPick={(r) => {
-            setRole(r);
-            go(state?.me?.ballot ? "voted" : "vote");
+          {...common}
+          person={person}
+          onJoined={(s) => {
+            setState(s);
+            go(s.me?.person?.votedAt ? "voted" : "vote");
           }}
-          progress={progress}
         />
       ) : null}
       {step === "vote" ? (
         <Vote
-          device={device}
-          role={role ?? "student"}
-          initial={state?.me?.ballot ?? null}
-          progress={progress}
+          {...common}
+          person={person}
           onBack={() => go("welcome")}
           onVoted={(s) => {
             setState(s);
             go("voted");
           }}
-          onError={(m) => toast(m, "error")}
         />
       ) : null}
       {step === "voted" ? <Voted state={state} progress={progress} onChange={() => go("vote")} onNext={() => go("bid")} /> : null}
-      {step === "bid" ? (
-        <Bid
-          device={device}
-          role={role ?? "student"}
-          state={state}
-          setState={setState}
-          progress={progress}
-          onBack={() => go("voted")}
-          onDone={() => go("done")}
+      {step === "bid" ? <Bid {...common} state={state} setState={setState} onBack={() => go("voted")} onNext={() => go("feedback")} /> : null}
+      {step === "feedback" ? (
+        <FeedbackStep
+          {...common}
+          person={person}
+          onBack={() => go("bid")}
+          onSent={(s) => {
+            setState(s);
+            go("done");
+          }}
         />
       ) : null}
-      {step === "done" ? <Done state={state} role={role} onBid={() => go("bid")} onVotes={() => go("vote")} /> : null}
+      {step === "done" ? <Done state={state} onBid={() => go("bid")} onVotes={() => go("vote")} /> : null}
     </PageShell>
   );
 }
 
-function Header({
-  progress,
-  onBack,
-  children,
-}: {
-  progress: number;
-  onBack?: () => void;
-  children: React.ReactNode;
-}) {
+type Common = { device: string; progress: number; onError: (m: string) => void };
+
+function Header({ progress, onBack, children }: { progress: number; onBack?: () => void; children: React.ReactNode }) {
   return (
     <GradientHeader eyebrow={`Outbid × ${CHARITY.short}`} watermark>
       <div className="flex items-center gap-3">
@@ -160,21 +169,41 @@ function Header({
             ← Back
           </button>
         ) : null}
-        <ProgressSteps total={3} current={progress} className="flex-1" />
+        <ProgressSteps total={4} current={progress} className="flex-1" />
       </div>
       {children}
     </GradientHeader>
   );
 }
 
-// ── 1. Welcome ──────────────────────────────────────────────────────────
+// ── 1. Welcome, name and role ───────────────────────────────────────────
 
-function Welcome({ role, onPick, progress }: { role: FairRole | null; onPick: (r: FairRole) => void; progress: number }) {
+function Welcome({ device, progress, person, onJoined, onError }: Common & { person: Person | null; onJoined: (s: FairState) => void }) {
+  const [name, setName] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const value = name ?? person?.name ?? "";
+
   const how = [
     { icon: <Store />, text: "Students ask local businesses to donate one item each." },
     { icon: <Gavel />, text: "Families and the community bid from their phones." },
     { icon: <ShieldCheck />, text: `Winners pay ${CHARITY.short} directly through Every.org. Nobody at school ever handles the money.` },
   ];
+
+  async function start(role: FairRole) {
+    if (!value.trim()) {
+      setNameError("Type a name, initials or a nickname first");
+      return;
+    }
+    setBusy(true);
+    const r = await post("/api/fair/join", { deviceId: device, name: value, role });
+    setBusy(false);
+    if (!r.ok) {
+      setNameError(r.error);
+      onError(r.error);
+    } else onJoined(r.state);
+  }
+
   return (
     <>
       <Header progress={progress}>
@@ -201,30 +230,46 @@ function Welcome({ role, onPick, progress }: { role: FairRole | null; onPick: (r
             <strong className="font-display">Why {CHARITY.short}?</strong> {CHARITY.about}
           </p>
         </div>
-        <section>
-          <SectionLabel>Who are you?</SectionLabel>
-          <p className="-mt-1 mb-3 text-ink-500">Then help us pick which businesses to ask, and try a practice bid.</p>
-          <div className="grid grid-cols-2 gap-3">
-            {(
-              [
-                ["student", "I'm a student", <GraduationCap key="s" />],
-                ["teacher", "I'm a teacher", <School key="t" />],
-              ] as const
-            ).map(([r, label, icon]) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => onPick(r)}
-                className={cn(
-                  "flex flex-col items-center gap-2 rounded-card border-[1.5px] px-3 py-5 font-display text-lg font-extrabold text-navy-900 transition active:scale-[0.98]",
-                  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&>svg]:size-8 [&>svg]:text-teal-500",
-                  role === r ? "border-lime-400 bg-lime-50" : "border-border bg-card hover:border-teal-500",
-                )}
-              >
-                {icon}
-                {label}
-              </button>
-            ))}
+        <section className="space-y-4">
+          <TextField
+            label="Your name"
+            icon={<User />}
+            placeholder="Name, initials or a nickname"
+            autoComplete="off"
+            maxLength={30}
+            value={value}
+            onChange={(e) => {
+              setName(e.target.value);
+              setNameError(null);
+            }}
+            error={nameError}
+            hint="Anything you like. Want to stay anonymous? Make one up. It's how we keep track of your feedback."
+          />
+          <div>
+            <SectionLabel>I&apos;m a…</SectionLabel>
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  ["student", "Student", <GraduationCap key="s" />],
+                  ["teacher", "Teacher", <School key="t" />],
+                ] as const
+              ).map(([r, label, icon]) => (
+                <button
+                  key={r}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => start(r)}
+                  className={cn(
+                    "flex flex-col items-center gap-2 rounded-card border-[1.5px] px-3 py-5 font-display text-lg font-extrabold text-navy-900 transition active:scale-[0.98]",
+                    "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 [&>svg]:size-8 [&>svg]:text-teal-500",
+                    person?.role === r ? "border-lime-400 bg-lime-50" : "border-border bg-card hover:border-teal-500",
+                  )}
+                >
+                  {icon}
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       </PageBody>
@@ -234,25 +279,9 @@ function Welcome({ role, onPick, progress }: { role: FairRole | null; onPick: (r
 
 // ── 2. Vote ─────────────────────────────────────────────────────────────
 
-function Vote({
-  device,
-  role,
-  initial,
-  progress,
-  onBack,
-  onVoted,
-  onError,
-}: {
-  device: string;
-  role: FairRole;
-  initial: { picks: string[]; suggestion: string | null } | null;
-  progress: number;
-  onBack: () => void;
-  onVoted: (s: FairState) => void;
-  onError: (m: string) => void;
-}) {
-  const [picks, setPicks] = useState<string[]>(initial?.picks ?? []);
-  const [suggestion, setSuggestion] = useState(initial?.suggestion ?? "");
+function Vote({ device, progress, person, onBack, onVoted, onError }: Common & { person: Person | null; onBack: () => void; onVoted: (s: FairState) => void }) {
+  const [picks, setPicks] = useState<string[]>(person?.picks ?? []);
+  const [suggestion, setSuggestion] = useState(person?.suggestion ?? "");
   const [busy, setBusy] = useState(false);
 
   function toggle(id: string) {
@@ -262,27 +291,19 @@ function Vote({
   async function submit() {
     if (picks.length === 0 && !suggestion.trim()) return onError("Pick at least one business, or suggest one");
     setBusy(true);
-    try {
-      const res = await fetch("/api/fair/vote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId: device, role, picks, suggestion: suggestion.trim() || null }),
-      });
-      const body = await res.json();
-      if (!res.ok) onError(body.error ?? "Couldn't save your vote. Try again.");
-      else onVoted(body as FairState);
-    } catch {
-      onError("No connection. Try again in a moment.");
-    } finally {
-      setBusy(false);
-    }
+    const r = await post("/api/fair/vote", { deviceId: device, picks, suggestion: suggestion.trim() || null });
+    setBusy(false);
+    if (r.ok) onVoted(r.state);
+    else onError(r.error);
   }
 
   return (
     <>
       <Header progress={progress} onBack={onBack}>
         <Headline highlight="ask?">Who should we</Headline>
-        <HeaderSubtitle>Pick up to {MAX_PICKS} local businesses we should ask to donate an item for {CHARITY.short}.</HeaderSubtitle>
+        <HeaderSubtitle>
+          {person?.name ? `${person.name}, pick` : "Pick"} up to {MAX_PICKS} local businesses we should ask to donate an item for {CHARITY.short}.
+        </HeaderSubtitle>
       </Header>
       <PageBody>
         <ul className="space-y-3" role="group" aria-label={`Businesses, pick up to ${MAX_PICKS}`}>
@@ -336,7 +357,7 @@ function Vote({
           hint="We'll add the most-suggested ones to the list."
         />
         <PrimaryButton onClick={submit} disabled={busy}>
-          {initial ? "Update my votes" : "Send my votes"}
+          {person?.votedAt ? "Update my votes" : "Send my votes"}
         </PrimaryButton>
       </PageBody>
     </>
@@ -348,13 +369,13 @@ function Vote({
 function Voted({ state, progress, onChange, onNext }: { state: FairState | null; progress: number; onChange: () => void; onNext: () => void }) {
   const total = state?.voters.total ?? 0;
   const max = Math.max(1, ...(state?.businesses.map((b) => b.votes) ?? [1]));
-  const mine = new Set(state?.me?.ballot?.picks ?? []);
+  const mine = new Set(state?.me?.person?.picks ?? []);
   return (
     <>
       <Header progress={progress}>
         <Headline highlight="voted!">You</Headline>
         <HeaderSubtitle>
-          {total === 1 ? "You're the first voter." : `You're one of ${total} people who've voted so far.`} Here&apos;s how it&apos;s looking, live.
+          {total <= 1 ? "You're the first voter." : `You're one of ${total} people who've voted so far.`} Here&apos;s how it&apos;s looking, live.
         </HeaderSubtitle>
       </Header>
       <PageBody>
@@ -365,11 +386,9 @@ function Voted({ state, progress, onChange, onNext }: { state: FairState | null;
                 <span className="w-5 font-display text-lg font-extrabold text-blue-600">{i + 1}</span>
                 <BusinessLogo name={b.name} logo={b.logo} size="sm" className="border border-border" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display font-extrabold text-navy-900">
-                    {b.name}
-                    {mine.has(b.id) ? <span className="ml-1.5 text-xs font-bold text-green-700">your pick</span> : null}
-                  </span>
+                  <span className="block truncate font-display font-extrabold text-navy-900">{b.name}</span>
                   <span className="block text-xs text-ink-500">
+                    {mine.has(b.id) ? <strong className="text-green-700">Your pick · </strong> : null}
                     {b.students} student{b.students === 1 ? "" : "s"} · {b.teachers} teacher{b.teachers === 1 ? "" : "s"}
                   </span>
                 </span>
@@ -396,21 +415,13 @@ function Voted({ state, progress, onChange, onNext }: { state: FairState | null;
 
 function Bid({
   device,
-  role,
+  progress,
   state,
   setState,
-  progress,
   onBack,
-  onDone,
-}: {
-  device: string;
-  role: FairRole;
-  state: FairState | null;
-  setState: (s: FairState) => void;
-  progress: number;
-  onBack: () => void;
-  onDone: () => void;
-}) {
+  onNext,
+  onError,
+}: Common & { state: FairState | null; setState: (s: FairState) => void; onBack: () => void; onNext: () => void }) {
   const toast = useToast();
   const [choice, setChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -426,32 +437,22 @@ function Bid({
   // Someone at the fair just outbid this phone: tell them, like the real app's text.
   useEffect(() => {
     if (!me) return;
-    if (wasLeading.current === true && !me.leading && a?.top) toast(`${a.top.nickname} outbid you with ${dollars(a.top.amountCents)}!`, "error");
+    if (wasLeading.current === true && !me.leading && a?.top) toast(`${a.top.name} outbid you with ${dollars(a.top.amountCents)}!`, "error");
     wasLeading.current = me.leading;
   }, [me, a?.top, toast]);
 
   async function bid() {
     setBusy(true);
-    try {
-      const res = await fetch("/api/fair/bid", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId: device, role, amountCents: selected }),
-      });
-      const body = await res.json();
-      if (!res.ok) {
-        toast(body.error ?? "Couldn't place that bid.", "error");
-        if (body.state) setState(body.state);
-      } else {
-        wasLeading.current = true;
-        setState(body as FairState);
-        setChoice(null);
-        toast(`You're winning at ${dollars(selected)}!`);
-      }
-    } catch {
-      toast("No connection. Try again in a moment.", "error");
-    } finally {
-      setBusy(false);
+    const r = await post("/api/fair/bid", { deviceId: device, amountCents: selected });
+    setBusy(false);
+    if (!r.ok) {
+      onError(r.error);
+      if (r.state) setState(r.state);
+    } else {
+      wasLeading.current = true;
+      setState(r.state);
+      setChoice(null);
+      toast(`You're winning at ${dollars(selected)}!`);
     }
   }
 
@@ -476,18 +477,18 @@ function Bid({
         </div>
 
         <Card className="flex items-center justify-between px-5 py-4">
-          <div>
+          <div className="min-w-0">
             <p className="section-label text-ink-500">{a?.top ? "Top bid" : "Starting bid"}</p>
             <p key={a?.top?.amountCents ?? 0} className="animate-bump font-display text-4xl font-extrabold tracking-[-0.03em] text-blue-600">
               {dollars(a?.top?.amountCents ?? PRACTICE_ITEM.startCents)}
             </p>
-            <p className="text-sm text-ink-500">
-              {a?.top ? `by ${a.top.nickname} (${a.top.role})` : "No bids yet. Be first!"}
-            </p>
+            <p className="truncate text-sm text-ink-500">{a?.top ? `by ${a.top.name} (${a.top.role})` : "No bids yet. Be first!"}</p>
           </div>
-          <div className="text-right">
+          <div className="shrink-0 text-right">
             <p className="font-display text-2xl font-extrabold text-navy-900">{a?.bidCount ?? 0}</p>
-            <p className="text-sm text-ink-500">bids from {a?.bidders ?? 0} {a?.bidders === 1 ? "person" : "people"}</p>
+            <p className="text-sm text-ink-500">
+              bids from {a?.bidders ?? 0} {a?.bidders === 1 ? "person" : "people"}
+            </p>
           </div>
         </Card>
 
@@ -495,7 +496,7 @@ function Bid({
           <div className="flex items-center gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-3 text-navy-900" role="status">
             <Crown className="size-6 shrink-0 text-green-700" aria-hidden="true" />
             <p>
-              <strong>You&apos;re winning, {me.nickname}!</strong> We&apos;d text you if someone outbids you.
+              <strong>You&apos;re winning, {me.person?.name}!</strong> We&apos;d text you if someone outbids you.
             </p>
           </div>
         ) : outbid ? (
@@ -518,7 +519,7 @@ function Bid({
           Bid {dollars(selected)}
         </PrimaryButton>
         <p className="-mt-2 text-center text-sm text-ink-500">
-          You bid as <strong className="text-navy-900">{me?.nickname ?? "…"}</strong>. Nothing is charged.
+          You bid as <strong className="text-navy-900">{me?.person?.name ?? "…"}</strong>. Nothing is charged.
         </p>
 
         {a && a.recent.length > 0 ? (
@@ -526,12 +527,9 @@ function Bid({
             <SectionLabel>Latest bids</SectionLabel>
             <ul className="divide-y divide-border rounded-card border border-border bg-card">
               {a.recent.map((r) => (
-                <li key={r.at + r.nickname} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <li key={r.at + r.name} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <span className="min-w-0">
-                    <span className="block truncate font-display font-bold text-navy-900">
-                      {r.nickname}
-                      {r.nickname === me?.nickname ? " (you)" : ""}
-                    </span>
+                    <span className="block truncate font-display font-bold text-navy-900">{r.name}</span>
                     <span className="block text-xs text-ink-500">
                       {r.role} · {timeAgo(r.at)}
                     </span>
@@ -543,22 +541,107 @@ function Bid({
           </section>
         ) : null}
 
-        <SecondaryButton onClick={onDone} variant="navy" arrow>
-          I&apos;m done
+        <SecondaryButton onClick={onNext} variant="navy" arrow>
+          Next: quick feedback
         </SecondaryButton>
       </PageBody>
     </>
   );
 }
 
-// ── 4. Done ─────────────────────────────────────────────────────────────
+// ── 4. Feedback ─────────────────────────────────────────────────────────
 
-function Done({ state, role, onBid, onVotes }: { state: FairState | null; role: FairRole | null; onBid: () => void; onVotes: () => void }) {
+const RATINGS = ["Not for me", "Meh", "It's OK", "Pretty cool", "Love it"];
+
+function FeedbackStep({ device, progress, person, onBack, onSent, onError }: Common & { person: Person | null; onBack: () => void; onSent: (s: FairState) => void }) {
+  const [rating, setRating] = useState(person?.feedback?.rating ?? 0);
+  const [wouldUse, setWouldUse] = useState<WouldUse | null>(person?.feedback?.wouldUse ?? null);
+  const [comment, setComment] = useState(person?.feedback?.comment ?? "");
+  const [busy, setBusy] = useState(false);
+  const teacher = person?.role === "teacher";
+  const question = teacher ? "Would your class take part?" : "Would you ask a local business (with a friend)?";
+
+  async function send() {
+    if (!rating) return onError("Tap a star rating first");
+    if (!wouldUse) return onError(`Answer: ${question}`);
+    setBusy(true);
+    const r = await post("/api/fair/feedback", { deviceId: device, rating, wouldUse, comment: comment.trim() || null });
+    setBusy(false);
+    if (r.ok) onSent(r.state);
+    else onError(r.error);
+  }
+
+  return (
+    <>
+      <Header progress={progress} onBack={onBack}>
+        <Headline highlight="think?">What did you</Headline>
+        <HeaderSubtitle>Three quick questions. Your answers shape what I build next.</HeaderSubtitle>
+      </Header>
+      <PageBody>
+        <section>
+          <SectionLabel>How do you feel about Outbid?</SectionLabel>
+          <div className="flex justify-between gap-1" role="radiogroup" aria-label="Rating from 1 to 5">
+            {RATINGS.map((label, i) => {
+              const n = i + 1;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  role="radio"
+                  aria-checked={rating === n}
+                  aria-label={`${n} of 5: ${label}`}
+                  onClick={() => setRating(n)}
+                  className="grid size-14 place-items-center rounded-2xl transition hover:bg-chip focus-visible:outline-3 focus-visible:outline-blue-600"
+                >
+                  <Star className={cn("size-10", n <= rating ? "fill-lime-400 text-green-700" : "text-border")} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1 h-5 text-center font-display font-bold text-navy-900" aria-live="polite">
+            {rating ? RATINGS[rating - 1] : ""}
+          </p>
+        </section>
+        <section>
+          <SectionLabel>{question}</SectionLabel>
+          <ChipGroup
+            label={question}
+            layout="fill"
+            value={wouldUse}
+            onChange={setWouldUse}
+            options={[
+              { value: "yes", label: "Yes!" },
+              { value: "maybe", label: "Maybe" },
+              { value: "no", label: "Not really" },
+            ]}
+          />
+        </section>
+        <TextArea
+          label="What would make it better?"
+          aside="optional"
+          rows={4}
+          maxLength={500}
+          placeholder="Ideas, worries, businesses to ask, anything…"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+        <PrimaryButton onClick={send} disabled={busy}>
+          {person?.feedback ? "Update my feedback" : "Send feedback"}
+        </PrimaryButton>
+      </PageBody>
+    </>
+  );
+}
+
+// ── 5. Thank you ────────────────────────────────────────────────────────
+
+function Done({ state, onBid, onVotes }: { state: FairState | null; onBid: () => void; onVotes: () => void }) {
   const top = state?.businesses[0];
+  const person = state?.me?.person;
   return (
     <>
       <GradientHeader eyebrow={`Outbid × ${CHARITY.short}`} watermark>
-        <Headline highlight="Outbid.">That&apos;s</Headline>
+        <Headline highlight={`${person?.name ?? "you"}!`}>Thank you,</Headline>
         <HeaderSubtitle>
           In the real auction, the winner pays {CHARITY.short} directly and gets a prize pass to redeem at the business.
         </HeaderSubtitle>
@@ -583,12 +666,12 @@ function Done({ state, role, onBid, onVotes }: { state: FairState | null; role: 
         ) : null}
         <div className="rounded-card bg-navy-900 px-5 py-5 text-white">
           <p className="font-display text-xl font-extrabold italic">
-            {role === "teacher" ? "Want your class in the competition?" : "Want to help ask a business?"}
+            {person?.role === "teacher" ? "Want your class in the competition?" : "Want to help ask a business?"}
           </p>
           <p className="mt-1 text-white/85">
-            {role === "teacher"
-              ? "Grades compete on points per person, and teachers have their own team. Come talk to us at the table."
-              : "You'd get a personal QR card, a cheat sheet and points for your grade. Come talk to us at the table."}
+            {person?.role === "teacher"
+              ? "Grades compete on points per person, and teachers have their own team. Come talk to me at the table."
+              : "You'd get a personal QR card, a cheat sheet and points for your grade. Come talk to me at the table."}
           </p>
         </div>
         <PrimaryButton href="/demo" variant="gradient">

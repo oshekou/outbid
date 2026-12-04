@@ -21,7 +21,7 @@ const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 const memory = new Map<string, { text: string; etag: string }>();
 const cache = new Map<string, { data: unknown; etag: string | null; at: number }>();
 
-export const fairPath = (name: "votes" | "bids") => `${FAIR_ROUND}/${name}.json`;
+export const fairPath = (name: "people" | "bids") => `${FAIR_ROUND}/${name}.json`;
 
 /** Fresh read straight from storage. Returns null etag when the file doesn't exist yet. */
 async function readFresh<T>(path: string, empty: () => T, ifNoneMatch?: string | null): Promise<{ data: T | null; etag: string | null; notModified?: boolean }> {

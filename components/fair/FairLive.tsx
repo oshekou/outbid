@@ -130,7 +130,7 @@ export function FairLive() {
           </p>
           {state?.auction.top ? (
             <p className="mt-1 inline-flex items-center gap-1.5 font-display text-lg font-bold">
-              <Crown className="size-5 text-green-500" aria-hidden="true" /> {state.auction.top.nickname}
+              <Crown className="size-5 text-green-500" aria-hidden="true" /> {state.auction.top.name}
               <span className="font-sans text-sm font-normal text-ink-500">({state.auction.top.role})</span>
             </p>
           ) : (
@@ -141,8 +141,8 @@ export function FairLive() {
           </p>
           <ul className="mt-4 flex-1 space-y-1.5 overflow-hidden">
             {(state?.auction.recent ?? []).slice(0, 6).map((r) => (
-              <li key={r.at + r.nickname} className="flex justify-between rounded-xl bg-surface px-3 py-1.5">
-                <span className="font-bold">{r.nickname}</span>
+              <li key={r.at + r.name} className="flex justify-between rounded-xl bg-surface px-3 py-1.5">
+                <span className="truncate font-bold">{r.name}</span>
                 <span className="font-display font-extrabold">{dollars(r.amountCents)}</span>
               </li>
             ))}

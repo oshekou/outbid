@@ -1,12 +1,12 @@
-import { applyVote, emptyBids, emptyVotes, summarize, voteInput, type BidsDoc, type VotesDoc } from "@/lib/fair/logic";
-import { fairPath, readDoc, updateDoc } from "@/lib/fair/store";
+import { bad, body, stateFor } from "@/lib/fair/api";
+import { applyVote, emptyPeople, voteInput, type PeopleDoc } from "@/lib/fair/logic";
+import { fairPath, updateDoc } from "@/lib/fair/store";
 
-/** Save (or change) this phone's ballot. */
+/** Save (or change) this person's business picks and suggestion. */
 export async function POST(request: Request) {
-  const parsed = voteInput.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid vote" }, { status: 400 });
-  const result = await updateDoc<VotesDoc>(fairPath("votes"), emptyVotes, (doc) => applyVote(doc, parsed.data));
-  if ("error" in result) return Response.json({ error: result.error }, { status: 409 });
-  const bids = await readDoc<BidsDoc>(fairPath("bids"), emptyBids);
-  return Response.json(summarize(result.doc, bids, parsed.data.deviceId));
+  const parsed = voteInput.safeParse(await body(request));
+  if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "Invalid vote");
+  const result = await updateDoc<PeopleDoc>(fairPath("people"), emptyPeople, (doc) => applyVote(doc, parsed.data));
+  if ("error" in result) return bad(result.error, 409);
+  return Response.json(await stateFor(parsed.data.deviceId, result.doc));
 }

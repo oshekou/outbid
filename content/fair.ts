@@ -64,3 +64,12 @@ export const PRACTICE_ITEM = {
   incrementCents: 500,
   maxCents: 100000,
 };
+
+/**
+ * Where QR codes send people. Always the main address, so a deck opened from an older
+ * deployment link never sends phones to an old copy of the app. Local testing keeps localhost.
+ */
+export function fairJoinUrl(origin: string) {
+  if (!origin) return "";
+  return /\/\/(localhost|127\.0\.0\.1)(:|$)/.test(origin) ? `${origin}/fair` : FAIR_PUBLIC_URL;
+}

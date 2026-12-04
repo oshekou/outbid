@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo, QRCode } from "@/components/ui";
-import { CHARITY, SCAN_CALL } from "@/content/fair";
+import { CHARITY, SCAN_CALL, fairJoinUrl } from "@/content/fair";
 import { cn } from "@/lib/cn";
 import { preparePitchDemo } from "@/lib/pitch-demo";
 import {
@@ -585,7 +585,7 @@ function ScanSlide() {
     () => window.location.origin,
     () => "",
   );
-  const url = origin ? `${origin}/fair` : "";
+  const url = fairJoinUrl(origin);
   return (
     <Frame className="justify-center">
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">

@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Crown, Gavel, GraduationCap, School, Users } from "lucide-react";
 import { BusinessLogo } from "@/components/app/ItemArt";
 import { Logo, QRCode } from "@/components/ui";
-import { CHARITY, PRACTICE_ITEM } from "@/content/fair";
+import { CHARITY, PRACTICE_ITEM, fairJoinUrl } from "@/content/fair";
 import type { FairState } from "@/lib/fair/logic";
 import { plural } from "@/lib/format";
 
@@ -39,7 +39,7 @@ export function FairLive() {
   const all = state?.businesses ?? [];
   const top = all.slice(0, 5);
   const others = all.filter((b) => b.votes > 0).length - top.filter((b) => b.votes > 0).length;
-  const joinUrl = origin ? `${origin}/fair` : "";
+  const joinUrl = fairJoinUrl(origin);
 
   return (
     <div className="fullpage-root bg-header-gradient flex min-h-dvh flex-col text-white">

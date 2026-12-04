@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore, type ReactNode } from "re
 import { ChevronLeft, ChevronRight, CircleCheck, CircleX, HeartHandshake, PencilLine } from "lucide-react";
 import { Logo, QRCode } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { fairJoinUrl } from "@/content/fair";
 import {
   chapter1,
   chapter2,
@@ -300,7 +301,7 @@ function LearnedSlide() {
 
 function FeedbackSlide() {
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
-  const url = origin ? `${origin}/fair` : "";
+  const url = fairJoinUrl(origin);
   return (
     <Frame>
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">

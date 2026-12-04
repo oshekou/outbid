@@ -27,7 +27,6 @@ export default function Poster() {
         <div className="mt-[0.25in] flex flex-col items-center rounded-[28px] border-[3px] border-navy-900 px-[0.3in] pt-[0.25in] pb-[0.15in]">
           <QRCode value={FAIR_PUBLIC_URL} size={300} label={`QR code for ${display}`} />
           <p className="mt-3 font-display text-[18pt] font-extrabold">{display}</p>
-          <p className="text-[12pt] text-ink-500">Point your phone camera here</p>
         </div>
 
         <ol className="mt-[0.25in] grid w-full max-w-[7.3in] grid-cols-3 gap-x-[0.22in]">

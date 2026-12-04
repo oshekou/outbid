@@ -9,6 +9,9 @@
  */
 export const FAIR_ROUND = "fair-2026-12-test2";
 
+/** The public address the fair QR codes point to (printed poster, slides). */
+export const FAIR_PUBLIC_URL = "https://outbid-eta.vercel.app/fair";
+
 export const CHARITY = {
   name: "St. Jude Children's Research Hospital",
   short: "St. Jude",

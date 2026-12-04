@@ -360,3 +360,23 @@ a {
     max-width: 380px;
   }
 }
+
+/* ── Printable poster (/fair/poster): one US Letter page ─────────────── */
+.poster-page {
+  width: 8.5in;
+  height: 11in;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  @page {
+    size: letter;
+    margin: 0;
+  }
+  html,
+  body {
+    background: white !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+}

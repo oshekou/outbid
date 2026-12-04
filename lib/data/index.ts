@@ -317,7 +317,10 @@ export function guessArt(text: string): Item["artIcon"] {
   if (/tennis|racquet|racket|pickleball|stringing/.test(t)) return "tennis";
   if (/gift card|gift certificate|voucher|\$\d+ (gift|credit)/.test(t)) return "gift";
   if (/burger|dinner|lunch|restaurant|grill|bbq/.test(t)) return "burger";
-  if (/coffee|cafe|café|tea|espresso|bakery/.test(t)) return "coffee";
+  if (/coffee|cafe|café|tea|espresso|bakery|drinks/.test(t)) return "coffee";
+  if (/skydiv|ifly/.test(t)) return "skydive";
+  if (/seaplane|plane|flight|fly/.test(t)) return "plane";
+  if (/golf|tee time/.test(t)) return "golf";
   if (/climb|hike|gym|yoga|fitness|surf|ski/.test(t)) return "climb";
   if (/guitar|music|piano|lesson|concert|band/.test(t)) return "guitar";
   if (/flower|plant|garden|florist/.test(t)) return "flower";

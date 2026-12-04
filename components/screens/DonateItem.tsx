@@ -147,7 +147,7 @@ export function DonateItem() {
             <p className="min-w-0 flex-1 text-sm text-ink-500">Your logo goes on every post about this item.</p>
           </div>
           <TextField label="Business name" placeholder="Marin Slice Co." autoComplete="organization" value={form.businessName} onChange={set("businessName")} error={errors.businessName} />
-          <TextField label="What are you donating?" placeholder="Pizza party for 10" value={form.title} onChange={set("title")} error={errors.title} />
+          <TextField label="What are you donating?" placeholder="A month of drinks" value={form.title} onChange={set("title")} error={errors.title} />
           <div className="grid grid-cols-3 gap-2.5">
             <TextField label="Retail value" placeholder="$150" inputMode="decimal" value={form.retail} onChange={set("retail")} error={errors.retailValueCents} />
             <TextField label="Uses" inputMode="numeric" value={form.uses} onChange={set("uses")} error={errors.uses} />

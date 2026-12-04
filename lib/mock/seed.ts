@@ -35,8 +35,8 @@ export const DEMO = {
   businessToken: "biz_demo_tennis_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b",
   /** Starbucks: where the demo story's winner redeems the prize (screen 14). */
   redeemBusinessToken: "biz_demo_starbucks_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
-  /** Business with the seeded paid win (Blue Fin Burger Bar, fictional), for redeeming passToken. */
-  passBusinessToken: "biz_demo_bluefin_6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a",
+  /** Business with the seeded paid win (Flyte Racquet Club), for redeeming passToken. */
+  passBusinessToken: "biz_demo_flyte_6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a",
   /** Prize pass for the paid win (screen 13). */
   passToken: "pass_demo_7f1e3d5c7b9a1e3d5c7b9a1e3d5c7b9a",
 } as const;
@@ -152,13 +152,14 @@ export function buildSeed(now: Date = new Date()): DB {
     // logos (public/businesses/); no address on file.
     business("biz-tennis", "Brad Gilbert Tennis Nation", DEMO.businessToken, "(415) 555-0142", null, "stu-olivia", "/businesses/tennis-nation.png"),
     business("biz-starbucks", "Starbucks", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia", null),
-    // Fictional background businesses.
-    business("biz-redwood", "Redwood Slice Co.", "biz_demo_redwood_5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b", "(415) 555-0145", "12 Magnolia Ave, Larkspur, CA 94939", "stu-noah"),
-    business("biz-bluefin", "Blue Fin Burger Bar", DEMO.passBusinessToken, "(415) 555-0163", "6 Harbor Way, Corte Madera, CA 94925", "stu-alvarez"),
-    business("biz-tide", "Morning Tide Coffee", "biz_demo_tide_1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a", "(415) 555-0119", "88 Bon Air Rd, Greenbrae, CA 94904", "stu-maya"),
-    business("biz-summit", "Summit Climbing Gym", "biz_demo_summit_2c4e6a8b0d2f4a6c8e0b2d4f6a8c0e2b", "(415) 555-0177", "410 Bel Marin Keys, Novato, CA 94949", "stu-dev"),
-    business("biz-bayside", "Bayside Guitar Studio", "biz_demo_bayside_3d5f7b9c1e3a5c7e9b1d3f5a7c9e1b3d", "(415) 555-0133", "21 Throckmorton Ave, Mill Valley, CA 94941", "stu-sam"),
-    business("biz-petal", "Petal & Stem Florist", "biz_demo_petal_4e6a8c0d2f4b6d8f0a2c4e6b8d0f2a4c", "(415) 555-0191", "305 Miller Ave, Mill Valley, CA 94941", "stu-ava"),
+    // Background businesses: the same ideas people vote on at the fair (content/fair.ts).
+    // Real names, so no addresses; phone numbers are fake 555 numbers.
+    business("biz-peacock", "Peacock Gap Golf Club", "biz_demo_peacock_5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b", "(415) 555-0145", null, "stu-noah"),
+    business("biz-flyte", "Flyte Racquet Club", DEMO.passBusinessToken, "(415) 555-0163", null, "stu-alvarez"),
+    business("biz-equator", "Equator Coffees", "biz_demo_equator_1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a", "(415) 555-0119", null, "stu-maya"),
+    business("biz-gravity", "Gravity Vault", "biz_demo_gravity_2c4e6a8b0d2f4a6c8e0b2d4f6a8c0e2b", "(415) 555-0177", null, "stu-dev"),
+    business("biz-ifly", "iFLY", "biz_demo_ifly_3d5f7b9c1e3a5c7e9b1d3f5a7c9e1b3d", "(415) 555-0133", null, "stu-sam"),
+    business("biz-seaplane", "Seaplane Adventures", "biz_demo_seaplane_4e6a8c0d2f4b6d8f0a2c4e6b8d0f2a4c", "(415) 555-0191", null, "stu-ava"),
   ];
 
   // ── Items ──────────────────────────────────────────────────────────────
@@ -199,11 +200,11 @@ export function buildSeed(now: Date = new Date()): DB {
       status: "live",
     }),
     item({
-      id: "itm-coffee",
-      businessId: "biz-tide",
+      id: "itm-equator",
+      businessId: "biz-equator",
       studentId: "stu-maya",
-      title: "A month of coffee",
-      description: "One drink a day for 30 days, any size, any milk.",
+      title: "A month of drinks",
+      description: "A month of drinks at Equator Coffees.",
       artIcon: "coffee",
       retailValueCents: 9000,
       uses: 30,
@@ -213,10 +214,10 @@ export function buildSeed(now: Date = new Date()): DB {
     }),
     item({
       id: "itm-climb",
-      businessId: "biz-summit",
+      businessId: "biz-gravity",
       studentId: "stu-dev",
-      title: "Climbing day for 2",
-      description: "Day passes, shoe rental and an intro belay lesson for two.",
+      title: "Rock climbing",
+      description: "Rock climbing at Gravity Vault.",
       artIcon: "climb",
       retailValueCents: 20000,
       uses: 1,
@@ -225,38 +226,38 @@ export function buildSeed(now: Date = new Date()): DB {
       status: "live",
     }),
     item({
-      id: "itm-guitar",
-      businessId: "biz-bayside",
+      id: "itm-ifly",
+      businessId: "biz-ifly",
       studentId: "stu-sam",
-      title: "Four guitar lessons",
-      description: "Four 45-minute private lessons, any level, guitar provided.",
-      artIcon: "guitar",
+      title: "Indoor skydiving",
+      description: "Indoor skydiving at iFLY.",
+      artIcon: "skydive",
       retailValueCents: 24000,
-      uses: 4,
+      uses: 1,
       validDays: 180,
       startingBidCents: 10000,
       status: "live",
     }),
     item({
-      id: "itm-flowers",
-      businessId: "biz-petal",
+      id: "itm-seaplane",
+      businessId: "biz-seaplane",
       studentId: "stu-ava",
-      title: "Three months of flowers",
-      description: "A fresh seasonal bouquet delivered on the first of each month.",
-      artIcon: "flower",
+      title: "Fly in a seaplane over the bay",
+      description: "Fly in a seaplane over the bay with Seaplane Adventures.",
+      artIcon: "plane",
       retailValueCents: 12000,
-      uses: 3,
+      uses: 1,
       validDays: 120,
       startingBidCents: 5000,
       status: "live",
     }),
     item({
-      id: "itm-pizza-class",
-      businessId: "biz-redwood",
+      id: "itm-teetime",
+      businessId: "biz-peacock",
       studentId: "stu-noah",
-      title: "Pizza-making class for 6",
-      description: "Toss your own dough with our head chef, then eat what you make.",
-      artIcon: "pizza",
+      title: "Tee time",
+      description: "A tee time at Peacock Gap Golf Club in San Rafael.",
+      artIcon: "golf",
       retailValueCents: 18000,
       uses: 1,
       validDays: 120,
@@ -264,12 +265,12 @@ export function buildSeed(now: Date = new Date()): DB {
       status: "pending",
     }),
     item({
-      id: "itm-burger2",
-      businessId: "biz-bluefin",
+      id: "itm-flyte",
+      businessId: "biz-flyte",
       studentId: "stu-alvarez",
-      title: "Burger night for 2",
-      description: "Two burgers, fries and shakes. Closed early as a demo of the winner flow.",
-      artIcon: "burger",
+      title: "Pickleball gear + a day pass",
+      description: "Pickleball gear plus a day pass at Flyte Racquet Club. Closed early as a demo of the winner flow.",
+      artIcon: "tennis",
       retailValueCents: 6000,
       uses: 1,
       validDays: 180,
@@ -318,11 +319,11 @@ export function buildSeed(now: Date = new Date()): DB {
   // Screen 09: Caroline $40 (46 min ago), Evan $50 (14 min), Jamie $60 (2 min).
   ladder(DEMO.bidItemId, 2000, 6000, ["bdr-rosa", "bdr-patel", "bdr-caroline", "bdr-evan", "bdr-jamie"], [46, 14, 2]);
   ladder(DEMO.postItemId, 1500, 5500, ["bdr-caroline", "bdr-patel", "bdr-rosa", "bdr-evan", "bdr-daniels"], [95, 40, 9]);
-  ladder("itm-coffee", 4000, 7000, ["bdr-rosa", "bdr-caroline"], [300, 120]);
+  ladder("itm-equator", 4000, 7000, ["bdr-rosa", "bdr-caroline"], [300, 120]);
   ladder("itm-climb", 8000, 12000, ["bdr-evan", "bdr-daniels", "bdr-patel"], [500, 210, 33]);
-  ladder("itm-guitar", 10000, 15000, ["bdr-jamie", "bdr-rosa", "bdr-patel"], [700, 380, 61]);
-  ladder("itm-flowers", 5000, 5000, ["bdr-caroline"], [1440]);
-  ladder("itm-burger2", 2500, 7500, ["bdr-evan", "bdr-rosa", "bdr-patel"], [4000, 3000, 2900]);
+  ladder("itm-ifly", 10000, 15000, ["bdr-jamie", "bdr-rosa", "bdr-patel"], [700, 380, 61]);
+  ladder("itm-seaplane", 5000, 5000, ["bdr-caroline"], [1440]);
+  ladder("itm-flyte", 2500, 7500, ["bdr-evan", "bdr-rosa", "bdr-patel"], [4000, 3000, 2900]);
 
   // Denormalised current bid / count / leader, as place_bid will maintain them.
   for (const it of items) {
@@ -385,7 +386,7 @@ export function buildSeed(now: Date = new Date()): DB {
       itemId: "itm-climb",
       studentId: "stu-dev",
       format: "feed",
-      caption: "Summit Climbing Gym donated a climbing day for 2. Robotics says: reach for it. Link in bio.",
+      caption: "Gravity Vault donated rock climbing. Robotics says: reach for it. Link in bio.",
       status: "approved",
       reviewedBy: "Chris Mazzola",
     }),
@@ -419,9 +420,9 @@ export function buildSeed(now: Date = new Date()): DB {
   const paidAt = t - 2 * DAY;
   const wins: Win[] = [
     {
-      id: "win-burger2",
+      id: "win-flyte",
       createdAt: iso(paidAt - HOUR),
-      itemId: "itm-burger2",
+      itemId: "itm-flyte",
       bidderId: "bdr-patel",
       amountCents: 7500,
       paymentStatus: "paid",

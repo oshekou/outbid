@@ -17,7 +17,7 @@ describe("student scores", () => {
   });
 
   it("ignores pending items", () => {
-    // Noah's pizza class is pending.
+    // Noah's tee time is pending.
     expect(pts("stu-noah")).toBe(0);
   });
 

@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { Coffee, Flower2, Gift, Guitar, Hamburger, Mountain, Pizza, Sailboat, Trophy, Volleyball, type LucideIcon } from "lucide-react";
+import { Coffee, Flower2, Gift, Guitar, Hamburger, Mountain, Plane, Pizza, Sailboat, Trophy, Volleyball, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { ItemArt as ArtKey } from "@/lib/types";
 
@@ -12,6 +12,7 @@ const ART: Record<ArtKey, { icon: LucideIcon; from: string; to: string }> = {
   flower: { icon: Flower2, from: "#1BAA85", to: "#84E81C" },
   bowling: { icon: Trophy, from: "#092B57", to: "#1BAA85" },
   sail: { icon: Sailboat, from: "#0767B3", to: "#84E81C" },
+  plane: { icon: Plane, from: "#0752B0", to: "#1BAA85" },
   gift: { icon: Gift, from: "#0767B3", to: "#1BAA85" },
   tennis: { icon: Volleyball, from: "#0E8479", to: "#84E81C" },
 };
@@ -106,8 +107,8 @@ export function BusinessLogo({
             className={cn(
               "font-display leading-none font-extrabold tracking-[-0.03em] break-all text-blue-600 uppercase",
               size === "sm" && "text-lg tracking-normal",
-              size === "md" && (main.length > 6 ? "text-[0.7rem]" : "text-sm"),
-              size === "lg" && (main.length > 6 ? "text-base" : "text-xl"),
+              size === "md" && (main.length > 8 ? "text-[0.6rem]" : main.length > 6 ? "text-[0.7rem]" : "text-sm"),
+              size === "lg" && (main.length > 8 ? "text-sm" : main.length > 6 ? "text-base" : "text-xl"),
             )}
           >
             {/* Small tiles can't fit a word: show initials ("Equator Coffees" → "EC"). */}

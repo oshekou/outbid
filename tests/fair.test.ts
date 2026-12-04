@@ -119,15 +119,15 @@ describe("fair practice auction", () => {
 
   it("slows down rapid repeat bids from the same phone and caps the amount", () => {
     const people = twoPeople();
-    const d1 = bid(emptyBids(), people, { deviceId: A, amountCents: 2500 }, t0) as BidsDoc;
-    expect(bid(d1, people, { deviceId: A, amountCents: 3000 }, later(1))).toHaveProperty("error");
-    expect(bid(d1, people, { deviceId: A, amountCents: 3000 }, later(3))).not.toHaveProperty("error");
+    const d1 = bid(emptyBids(), people, { deviceId: A, amountCents: PRACTICE_ITEM.startCents }, t0) as BidsDoc;
+    expect(bid(d1, people, { deviceId: A, amountCents: PRACTICE_ITEM.startCents + PRACTICE_ITEM.incrementCents }, later(1))).toHaveProperty("error");
+    expect(bid(d1, people, { deviceId: A, amountCents: PRACTICE_ITEM.startCents + PRACTICE_ITEM.incrementCents }, later(3))).not.toHaveProperty("error");
     expect(bid(d1, people, { deviceId: B, amountCents: PRACTICE_ITEM.maxCents + 100 }, later(3))).toHaveProperty("error");
   });
 
   it("never exposes device ids in public state", () => {
     const people = twoPeople();
-    const d1 = bid(emptyBids(), people, { deviceId: A, amountCents: 2500 }, t0) as BidsDoc;
+    const d1 = bid(emptyBids(), people, { deviceId: A, amountCents: PRACTICE_ITEM.startCents }, t0) as BidsDoc;
     const json = JSON.stringify(summarize(vote(people, { deviceId: A, picks: [n1] }) as PeopleDoc, d1));
     expect(json).not.toContain(A);
     expect(json).not.toContain(B);

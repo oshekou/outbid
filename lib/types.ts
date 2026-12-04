@@ -97,7 +97,7 @@ export type Item = Row & {
   leadingBidderId: string | null;
 };
 
-export type ItemArt = "pizza" | "burger" | "coffee" | "climb" | "guitar" | "flower" | "bowling" | "sail" | "gift" | "tennis";
+export type ItemArt = "pizza" | "burger" | "coffee" | "climb" | "guitar" | "flower" | "bowling" | "sail" | "gift" | "tennis" | "plane";
 
 export type Bidder = Row & {
   userId: string | null;

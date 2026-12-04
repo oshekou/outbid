@@ -7,7 +7,7 @@
  * Change this to start fresh: votes and bids are stored under this name, so a new
  * value means an empty vote and a new practice auction (old data stays in Blob storage).
  */
-export const FAIR_ROUND = "fair-2026-12-test2";
+export const FAIR_ROUND = "fair-2026-12-test3";
 
 /** The public address the fair QR codes point to (printed poster, slides). */
 export const FAIR_PUBLIC_URL = "https://outbid-eta.vercel.app/fair";
@@ -56,10 +56,10 @@ export const MAX_PICKS = 3;
 
 /** The pretend item everyone at the fair bids on together. No money changes hands. */
 export const PRACTICE_ITEM = {
-  title: "$50 gift certificate",
-  businessId: "gotts-roadside",
-  businessName: "Gott's Roadside",
-  logo: "/businesses/gotts-roadside.png",
+  title: "Starbucks for a month: a free drink every day",
+  businessName: "Starbucks",
+  logo: null as string | null,
+  art: "coffee" as const,
   startCents: 2500,
   incrementCents: 500,
   maxCents: 100000,

@@ -6,6 +6,7 @@ import { BusinessLogo } from "@/components/app/ItemArt";
 import { Logo, QRCode } from "@/components/ui";
 import { CHARITY, PRACTICE_ITEM } from "@/content/fair";
 import type { FairState } from "@/lib/fair/logic";
+import { plural } from "@/lib/format";
 
 const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 const noop = () => () => {};
@@ -124,7 +125,7 @@ export function FairLive() {
             <p className="mt-1 text-ink-500">Scan the code and be the first bid!</p>
           )}
           <p className="mt-1 text-sm text-ink-500">
-            {state?.auction.bidCount ?? 0} bids from {state?.auction.bidders ?? 0} people · no real money
+            {plural(state?.auction.bidCount ?? 0, "bid")} from {plural(state?.auction.bidders ?? 0, "person", "people")} · no real money
           </p>
           <ul className="mt-4 flex-1 space-y-1.5 overflow-hidden">
             {(state?.auction.recent ?? []).slice(0, 6).map((r) => (

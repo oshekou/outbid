@@ -38,7 +38,7 @@ import {
 import { cn } from "@/lib/cn";
 import { CHARITY, FAIR_IDEAS, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
 import { businessKey, type FairRole, type FairState, type Person, type WouldUse } from "@/lib/fair/logic";
-import { timeAgo } from "@/lib/format";
+import { plural, timeAgo } from "@/lib/format";
 
 type Step = "welcome" | "vote" | "voted" | "bid" | "feedback" | "done";
 
@@ -521,7 +521,7 @@ function Bid({
         <HeaderSubtitle>Practice round: everyone at the fair bids on this one item. No real money, just bragging rights.</HeaderSubtitle>
       </Header>
       <PageBody className="space-y-5">
-        <ItemArt art="burger" photo={null} className="h-36">
+        <ItemArt art={PRACTICE_ITEM.art} photo={null} className="h-36">
           <BusinessLogo name={PRACTICE_ITEM.businessName} logo={PRACTICE_ITEM.logo} size="lg" className="absolute top-3 left-3" />
           <span className="absolute right-3 bottom-3 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-extrabold tracking-[0.16em] text-white uppercase">
             Practice
@@ -529,9 +529,11 @@ function Bid({
         </ItemArt>
         <div>
           <h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] text-navy-900">
-            {PRACTICE_ITEM.title}, {PRACTICE_ITEM.businessName}
+            {PRACTICE_ITEM.title}
           </h2>
-          <p className="text-ink-500">In the real auction, this money would go to {CHARITY.short}.</p>
+          <p className="text-ink-500">
+            From {PRACTICE_ITEM.businessName}. In the real auction, this money would go to {CHARITY.short}.
+          </p>
         </div>
 
         <Card className="flex items-center justify-between px-5 py-4">
@@ -545,7 +547,7 @@ function Bid({
           <div className="shrink-0 text-right">
             <p className="font-display text-2xl font-extrabold text-navy-900">{a?.bidCount ?? 0}</p>
             <p className="text-sm text-ink-500">
-              bids from {a?.bidders ?? 0} {a?.bidders === 1 ? "person" : "people"}
+              {(a?.bidCount ?? 0) === 1 ? "bid" : "bids"} from {plural(a?.bidders ?? 0, "person", "people")}
             </p>
           </div>
         </Card>

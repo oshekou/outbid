@@ -13,7 +13,8 @@ import {
   Store,
   X,
 } from "lucide-react";
-import { Logo } from "@/components/ui";
+import { Logo, QRCode } from "@/components/ui";
+import { CHARITY } from "@/content/fair";
 import { cn } from "@/lib/cn";
 import { preparePitchDemo } from "@/lib/pitch-demo";
 import {
@@ -124,6 +125,7 @@ export function PitchDeck() {
     <InsightLeadSlide key="insight-lead" ctx={ctx} />,
     <InsightsMoreSlide key="insights-more" ctx={ctx} />,
     <NextSlide key="next" />,
+    <ScanSlide key="scan" />,
   ];
 
   if (!hydrated) return <div className="pitch-root fullpage-root h-dvh bg-surface" />;
@@ -571,6 +573,46 @@ function NextSlide() {
         >
           Open the full demo <ExternalLink className="size-4" aria-hidden="true" />
         </a>
+      </div>
+    </Frame>
+  );
+}
+
+/** Last slide at the fair: everyone scans, votes on businesses to ask, and tries a practice bid. */
+function ScanSlide() {
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
+  const url = origin ? `${origin}/fair` : "";
+  return (
+    <Frame className="justify-center">
+      <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+        <div>
+          <Eyebrow>Your turn</Eyebrow>
+          <Title highlight="ask?">Which businesses should we</Title>
+          <p className="mt-4 max-w-[40ch] text-xl leading-snug text-ink-500">
+            Scan the code to vote on the local businesses we should ask to donate, then try a practice bid against everyone
+            here. Everything we raise goes to <strong className="text-navy-900">{CHARITY.name}</strong>.
+          </p>
+          <ol className="mt-6 space-y-2 font-display text-lg font-bold text-navy-900">
+            <li>
+              <span className="text-teal-500">1.</span> Learn what Outbid is (20 seconds)
+            </li>
+            <li>
+              <span className="text-teal-500">2.</span> Vote: who should we ask?
+            </li>
+            <li>
+              <span className="text-teal-500">3.</span> Bid on a practice item. No real money
+            </li>
+          </ol>
+        </div>
+        <div className="flex flex-col items-center rounded-[28px] border border-border bg-card px-8 py-7 shadow-xl">
+          {url ? <QRCode value={url} size={260} label="QR code to open the Outbid fair app" /> : <div className="size-[260px]" />}
+          <p className="mt-3 font-display text-lg font-extrabold text-navy-900">{url.replace(/^https?:\/\//, "")}</p>
+          <p className="text-sm text-ink-500">Point your phone camera here</p>
+        </div>
       </div>
     </Frame>
   );

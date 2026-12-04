@@ -1,7 +1,7 @@
 /**
  * Phase 1 seed data. Reuse it for the Phase 2 seed script.
  *
- * Demo story (from the mockups): "Branson Fall Auction" for the SF-Marin Food Bank,
+ * Demo story (from the mockups): "Branson Fall Auction" for St. Jude Children's Research Hospital,
  * student Olivia S. (Class of 2027, Girls Soccer), approver Chris Mazzola, @bransonschool.
  *
  * Businesses are made up (open question 8: don't use a real business's name or
@@ -58,9 +58,9 @@ export function buildSeed(now: Date = new Date()): DB {
     opensAt: iso(t - 12 * DAY),
     closesAt: iso(t + 6 * DAY + 4 * HOUR),
     status: "live" as const,
-    nonprofitSlug: "sf-marin-food-bank",
-    nonprofitName: "SF-Marin Food Bank",
-    nonprofitEin: "00-0000001",
+    nonprofitSlug: "st-jude-childrens-research-hospital",
+    nonprofitName: "St. Jude Children's Research Hospital",
+    nonprofitEin: "00-0000000",
     everyorgFundraiserId: null,
     allowCustomSquads: true,
     minIncrementCents: 1000,
@@ -363,7 +363,7 @@ export function buildSeed(now: Date = new Date()): DB {
       itemId: DEMO.postItemId,
       studentId: "stu-maya",
       format: "feed",
-      caption: "Free racquet stringing, courtesy of Brad Gilbert Tennis Nation. Current bid is climbing. Every dollar to the SF-Marin Food Bank.",
+      caption: "Free racquet stringing, courtesy of Brad Gilbert Tennis Nation. Current bid is climbing. Every dollar goes to St. Jude.",
       status: "posted",
       reviewedBy: "Chris Mazzola",
       postedUrl: "https://instagram.com/p/demo2",

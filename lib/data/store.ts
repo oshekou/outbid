@@ -7,7 +7,7 @@
 import { buildSeed } from "../mock/seed";
 import type { DB } from "../types";
 
-const BASE_KEY = "outbid:mock-db:v5"; // bump when the seed shape changes so old demos reload
+const BASE_KEY = "outbid:mock-db:v6"; // bump when the seed shape changes so old demos reload
 
 /**
  * The pitch deck (/pitch) shows live app screens in iframes. They get their own copy of the

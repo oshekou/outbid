@@ -6,6 +6,7 @@ import type { Nonprofit } from "../types";
  * placeholders, NOT real identifiers; don't use them for payments.
  */
 export const MOCK_NONPROFITS: Nonprofit[] = [
+  { slug: "st-jude-childrens-research-hospital", name: "St. Jude Children's Research Hospital", ein: "00-0000000", location: "Memphis, TN", logoUrl: null },
   { slug: "sf-marin-food-bank", name: "SF-Marin Food Bank", ein: "00-0000001", location: "San Francisco, CA", logoUrl: null },
   { slug: "marin-community-food-pantry", name: "Marin Community Food Pantry", ein: "00-0000002", location: "San Rafael, CA", logoUrl: null },
   { slug: "extrafood", name: "ExtraFood.org", ein: "00-0000003", location: "San Rafael, CA", logoUrl: null },

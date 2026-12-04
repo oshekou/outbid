@@ -164,7 +164,7 @@ export default function ComponentsPage() {
               selected={charity === "sf"}
               onClick={() => setCharity("sf")}
               leading={<IconTile tone="lime"><Heart /></IconTile>}
-              title="SF-Marin Food Bank"
+              title="St. Jude Children's Research Hospital"
               subtitle="San Francisco, CA · Verified 501(c)(3)"
               trailing={charity === "sf" ? <Check className="size-6 text-green-500" aria-hidden="true" /> : null}
             />

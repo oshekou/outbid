@@ -192,4 +192,5 @@ export const SLIDES: { id: string; part: RubricPart; title: string }[] = [
   { id: "insight-lead", part: "insights", title: "Insight 1" },
   { id: "insights-more", part: "insights", title: "Insights 2 and 3" },
   { id: "next", part: "next", title: "What comes next" },
+  { id: "scan", part: "next", title: "Your turn: vote and bid" },
 ];

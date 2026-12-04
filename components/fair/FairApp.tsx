@@ -1,0 +1,604 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { BellRing, Check, Crown, Gavel, GraduationCap, HeartHandshake, School, ShieldCheck, Store, Users } from "lucide-react";
+import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
+import { useToast } from "@/components/app/Toast";
+import {
+  Card,
+  ChipGroup,
+  GradientHeader,
+  Headline,
+  HeaderSubtitle,
+  PageBody,
+  PageShell,
+  PrimaryButton,
+  ProgressSteps,
+  SecondaryButton,
+  SectionLabel,
+  TextField,
+} from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { CHARITY, FAIR_BUSINESSES, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
+import type { FairRole, FairState } from "@/lib/fair/logic";
+import { timeAgo } from "@/lib/format";
+
+type Step = "welcome" | "vote" | "voted" | "bid" | "done";
+
+const DEVICE_KEY = "outbid:fair-device";
+const ROLE_KEY = "outbid:fair-role";
+const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
+
+// ── This phone's id and role (localStorage, read without effects) ────────
+
+let deviceCache: string | null = null;
+function getDevice(): string {
+  if (deviceCache) return deviceCache;
+  try {
+    deviceCache = localStorage.getItem(DEVICE_KEY);
+    if (!deviceCache) {
+      deviceCache = crypto.randomUUID();
+      localStorage.setItem(DEVICE_KEY, deviceCache);
+    }
+  } catch {
+    deviceCache ??= crypto.randomUUID();
+  }
+  return deviceCache;
+}
+const noop = () => () => {};
+function useDevice() {
+  return useSyncExternalStore(noop, getDevice, () => "");
+}
+
+/** The fair app: learn about Outbid, vote on businesses to ask, then try bidding. */
+export function FairApp() {
+  const device = useDevice();
+  const toast = useToast();
+  const [step, setStep] = useState<Step>("welcome");
+  const [role, setRoleState] = useState<FairRole | null>(null);
+  const [state, setState] = useState<FairState | null>(null);
+
+  const setRole = (r: FairRole) => {
+    setRoleState(r);
+    try {
+      localStorage.setItem(ROLE_KEY, r);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const refresh = useCallback(async () => {
+    if (!device) return;
+    try {
+      const res = await fetch(`/api/fair/state?device=${device}`, { cache: "no-store" });
+      if (res.ok) setState(await res.json());
+    } catch {
+      /* offline for a moment: keep the last state */
+    }
+  }, [device]);
+
+  // Load once, then keep live while the vote results or the auction are on screen.
+  useEffect(() => {
+    const first = setTimeout(refresh, 0);
+    if (step !== "voted" && step !== "bid") return () => clearTimeout(first);
+    const t = setInterval(() => document.visibilityState === "visible" && refresh(), 3000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [refresh, step]);
+
+  const go = (s: Step) => {
+    setStep(s);
+    document.querySelector<HTMLElement>("[data-app-scroll]")?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  };
+
+  const progress = step === "welcome" ? 1 : step === "vote" || step === "voted" ? 2 : 3;
+
+  return (
+    <PageShell className="animate-screen-in">
+      {step === "welcome" ? (
+        <Welcome
+          role={role}
+          onPick={(r) => {
+            setRole(r);
+            go(state?.me?.ballot ? "voted" : "vote");
+          }}
+          progress={progress}
+        />
+      ) : null}
+      {step === "vote" ? (
+        <Vote
+          device={device}
+          role={role ?? "student"}
+          initial={state?.me?.ballot ?? null}
+          progress={progress}
+          onBack={() => go("welcome")}
+          onVoted={(s) => {
+            setState(s);
+            go("voted");
+          }}
+          onError={(m) => toast(m, "error")}
+        />
+      ) : null}
+      {step === "voted" ? <Voted state={state} progress={progress} onChange={() => go("vote")} onNext={() => go("bid")} /> : null}
+      {step === "bid" ? (
+        <Bid
+          device={device}
+          role={role ?? "student"}
+          state={state}
+          setState={setState}
+          progress={progress}
+          onBack={() => go("voted")}
+          onDone={() => go("done")}
+        />
+      ) : null}
+      {step === "done" ? <Done state={state} role={role} onBid={() => go("bid")} onVotes={() => go("vote")} /> : null}
+    </PageShell>
+  );
+}
+
+function Header({
+  progress,
+  onBack,
+  children,
+}: {
+  progress: number;
+  onBack?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <GradientHeader eyebrow={`Outbid × ${CHARITY.short}`} watermark>
+      <div className="flex items-center gap-3">
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm font-bold hover:bg-white/20 focus-visible:outline-3 focus-visible:outline-lime-400"
+          >
+            ← Back
+          </button>
+        ) : null}
+        <ProgressSteps total={3} current={progress} className="flex-1" />
+      </div>
+      {children}
+    </GradientHeader>
+  );
+}
+
+// ── 1. Welcome ──────────────────────────────────────────────────────────
+
+function Welcome({ role, onPick, progress }: { role: FairRole | null; onPick: (r: FairRole) => void; progress: number }) {
+  const how = [
+    { icon: <Store />, text: "Students ask local businesses to donate one item each." },
+    { icon: <Gavel />, text: "Families and the community bid from their phones." },
+    { icon: <ShieldCheck />, text: `Winners pay ${CHARITY.short} directly through Every.org. Nobody at school ever handles the money.` },
+  ];
+  return (
+    <>
+      <Header progress={progress}>
+        <Headline highlight="students.">Silent auctions run by</Headline>
+        <HeaderSubtitle>Outbid is a silent auction app. Everything we raise goes to {CHARITY.name}.</HeaderSubtitle>
+      </Header>
+      <PageBody>
+        <ol className="space-y-2.5">
+          {how.map((h, i) => (
+            <li key={h.text} className="flex items-start gap-3 rounded-card border border-border bg-card px-4 py-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-lime-400/30 text-green-700 [&>svg]:size-5" aria-hidden="true">
+                {h.icon}
+              </span>
+              <p className="pt-1.5 leading-snug text-navy-900">
+                <span className="font-display font-extrabold text-teal-500">{i + 1}. </span>
+                {h.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div className="flex gap-3 rounded-card bg-navy-900 px-5 py-4 text-white">
+          <HeartHandshake className="mt-0.5 size-6 shrink-0 text-lime-400" aria-hidden="true" />
+          <p className="leading-snug">
+            <strong className="font-display">Why {CHARITY.short}?</strong> {CHARITY.about}
+          </p>
+        </div>
+        <section>
+          <SectionLabel>Who are you?</SectionLabel>
+          <p className="-mt-1 mb-3 text-ink-500">Then help us pick which businesses to ask, and try a practice bid.</p>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                ["student", "I'm a student", <GraduationCap key="s" />],
+                ["teacher", "I'm a teacher", <School key="t" />],
+              ] as const
+            ).map(([r, label, icon]) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => onPick(r)}
+                className={cn(
+                  "flex flex-col items-center gap-2 rounded-card border-[1.5px] px-3 py-5 font-display text-lg font-extrabold text-navy-900 transition active:scale-[0.98]",
+                  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&>svg]:size-8 [&>svg]:text-teal-500",
+                  role === r ? "border-lime-400 bg-lime-50" : "border-border bg-card hover:border-teal-500",
+                )}
+              >
+                {icon}
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      </PageBody>
+    </>
+  );
+}
+
+// ── 2. Vote ─────────────────────────────────────────────────────────────
+
+function Vote({
+  device,
+  role,
+  initial,
+  progress,
+  onBack,
+  onVoted,
+  onError,
+}: {
+  device: string;
+  role: FairRole;
+  initial: { picks: string[]; suggestion: string | null } | null;
+  progress: number;
+  onBack: () => void;
+  onVoted: (s: FairState) => void;
+  onError: (m: string) => void;
+}) {
+  const [picks, setPicks] = useState<string[]>(initial?.picks ?? []);
+  const [suggestion, setSuggestion] = useState(initial?.suggestion ?? "");
+  const [busy, setBusy] = useState(false);
+
+  function toggle(id: string) {
+    setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX_PICKS ? p : [...p, id]));
+  }
+
+  async function submit() {
+    if (picks.length === 0 && !suggestion.trim()) return onError("Pick at least one business, or suggest one");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/fair/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: device, role, picks, suggestion: suggestion.trim() || null }),
+      });
+      const body = await res.json();
+      if (!res.ok) onError(body.error ?? "Couldn't save your vote. Try again.");
+      else onVoted(body as FairState);
+    } catch {
+      onError("No connection. Try again in a moment.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Header progress={progress} onBack={onBack}>
+        <Headline highlight="ask?">Who should we</Headline>
+        <HeaderSubtitle>Pick up to {MAX_PICKS} local businesses we should ask to donate an item for {CHARITY.short}.</HeaderSubtitle>
+      </Header>
+      <PageBody>
+        <ul className="space-y-3" role="group" aria-label={`Businesses, pick up to ${MAX_PICKS}`}>
+          {FAIR_BUSINESSES.map((b) => {
+            const on = picks.includes(b.id);
+            const full = !on && picks.length >= MAX_PICKS;
+            return (
+              <li key={b.id}>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  aria-disabled={full}
+                  onClick={() => toggle(b.id)}
+                  className={cn(
+                    "flex w-full items-center gap-4 rounded-card border-[1.5px] px-4 py-3 text-left transition active:scale-[0.99]",
+                    "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+                    on ? "border-lime-400 bg-lime-50" : "border-border bg-card hover:border-teal-500",
+                    full && "opacity-50",
+                  )}
+                >
+                  <BusinessLogo name={b.name} logo={b.logo} size="sm" className="size-14 border border-border" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-lg leading-tight font-extrabold text-navy-900">{b.name}</span>
+                    <span className="block text-sm text-ink-500">{b.kind}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "grid size-8 shrink-0 place-items-center rounded-full border-2",
+                      on ? "border-green-500 bg-green-500 text-white" : "border-border text-transparent",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Check className="size-5" strokeWidth={3} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-center text-sm text-ink-500" aria-live="polite">
+          {picks.length} of {MAX_PICKS} picked
+        </p>
+        <TextField
+          label="Know another business?"
+          aside="optional"
+          placeholder="Name a local business"
+          value={suggestion}
+          onChange={(e) => setSuggestion(e.target.value)}
+          maxLength={60}
+          hint="We'll add the most-suggested ones to the list."
+        />
+        <PrimaryButton onClick={submit} disabled={busy}>
+          {initial ? "Update my votes" : "Send my votes"}
+        </PrimaryButton>
+      </PageBody>
+    </>
+  );
+}
+
+// ── 2b. Vote results ────────────────────────────────────────────────────
+
+function Voted({ state, progress, onChange, onNext }: { state: FairState | null; progress: number; onChange: () => void; onNext: () => void }) {
+  const total = state?.voters.total ?? 0;
+  const max = Math.max(1, ...(state?.businesses.map((b) => b.votes) ?? [1]));
+  const mine = new Set(state?.me?.ballot?.picks ?? []);
+  return (
+    <>
+      <Header progress={progress}>
+        <Headline highlight="voted!">You</Headline>
+        <HeaderSubtitle>
+          {total === 1 ? "You're the first voter." : `You're one of ${total} people who've voted so far.`} Here&apos;s how it&apos;s looking, live.
+        </HeaderSubtitle>
+      </Header>
+      <PageBody>
+        <ul className="space-y-3">
+          {(state?.businesses ?? []).map((b, i) => (
+            <li key={b.id} className="rounded-card border border-border bg-card px-4 py-3">
+              <div className="flex items-center gap-3">
+                <span className="w-5 font-display text-lg font-extrabold text-blue-600">{i + 1}</span>
+                <BusinessLogo name={b.name} logo={b.logo} size="sm" className="border border-border" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display font-extrabold text-navy-900">
+                    {b.name}
+                    {mine.has(b.id) ? <span className="ml-1.5 text-xs font-bold text-green-700">your pick</span> : null}
+                  </span>
+                  <span className="block text-xs text-ink-500">
+                    {b.students} student{b.students === 1 ? "" : "s"} · {b.teachers} teacher{b.teachers === 1 ? "" : "s"}
+                  </span>
+                </span>
+                <span className="font-display text-xl font-extrabold text-navy-900">{b.votes}</span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-chip" aria-hidden="true">
+                <div className="bg-bar-gradient h-full rounded-full transition-all duration-700" style={{ width: `${(b.votes / max) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <PrimaryButton onClick={onNext} variant="gradient">
+          Next: try bidding
+        </PrimaryButton>
+        <button type="button" onClick={onChange} className="w-full py-1 text-sm font-bold text-blue-600">
+          Change my votes
+        </button>
+      </PageBody>
+    </>
+  );
+}
+
+// ── 3. Practice bid (shared by everyone at the fair) ─────────────────────
+
+function Bid({
+  device,
+  role,
+  state,
+  setState,
+  progress,
+  onBack,
+  onDone,
+}: {
+  device: string;
+  role: FairRole;
+  state: FairState | null;
+  setState: (s: FairState) => void;
+  progress: number;
+  onBack: () => void;
+  onDone: () => void;
+}) {
+  const toast = useToast();
+  const [choice, setChoice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const wasLeading = useRef<boolean | null>(null);
+
+  const a = state?.auction;
+  const me = state?.me;
+  const min = a?.minimumCents ?? PRACTICE_ITEM.startCents;
+  const options = [min, min + PRACTICE_ITEM.incrementCents, min + PRACTICE_ITEM.incrementCents * 3];
+  const selected = Number(choice && options.includes(Number(choice)) ? choice : options[0]);
+  const outbid = !!me?.myTopCents && !me.leading;
+
+  // Someone at the fair just outbid this phone: tell them, like the real app's text.
+  useEffect(() => {
+    if (!me) return;
+    if (wasLeading.current === true && !me.leading && a?.top) toast(`${a.top.nickname} outbid you with ${dollars(a.top.amountCents)}!`, "error");
+    wasLeading.current = me.leading;
+  }, [me, a?.top, toast]);
+
+  async function bid() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/fair/bid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: device, role, amountCents: selected }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        toast(body.error ?? "Couldn't place that bid.", "error");
+        if (body.state) setState(body.state);
+      } else {
+        wasLeading.current = true;
+        setState(body as FairState);
+        setChoice(null);
+        toast(`You're winning at ${dollars(selected)}!`);
+      }
+    } catch {
+      toast("No connection. Try again in a moment.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Header progress={progress} onBack={onBack}>
+        <Headline highlight="bidding feels like.">See what</Headline>
+        <HeaderSubtitle>Practice round: everyone at the fair bids on this one item. No real money, just bragging rights.</HeaderSubtitle>
+      </Header>
+      <PageBody className="space-y-5">
+        <ItemArt art="burger" photo={null} className="h-36">
+          <BusinessLogo name={PRACTICE_ITEM.businessName} logo={PRACTICE_ITEM.logo} size="lg" className="absolute top-3 left-3" />
+          <span className="absolute right-3 bottom-3 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-extrabold tracking-[0.16em] text-white uppercase">
+            Practice
+          </span>
+        </ItemArt>
+        <div>
+          <h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] text-navy-900">
+            {PRACTICE_ITEM.title}, {PRACTICE_ITEM.businessName}
+          </h2>
+          <p className="text-ink-500">In the real auction, this money would go to {CHARITY.short}.</p>
+        </div>
+
+        <Card className="flex items-center justify-between px-5 py-4">
+          <div>
+            <p className="section-label text-ink-500">{a?.top ? "Top bid" : "Starting bid"}</p>
+            <p key={a?.top?.amountCents ?? 0} className="animate-bump font-display text-4xl font-extrabold tracking-[-0.03em] text-blue-600">
+              {dollars(a?.top?.amountCents ?? PRACTICE_ITEM.startCents)}
+            </p>
+            <p className="text-sm text-ink-500">
+              {a?.top ? `by ${a.top.nickname} (${a.top.role})` : "No bids yet. Be first!"}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="font-display text-2xl font-extrabold text-navy-900">{a?.bidCount ?? 0}</p>
+            <p className="text-sm text-ink-500">bids from {a?.bidders ?? 0} {a?.bidders === 1 ? "person" : "people"}</p>
+          </div>
+        </Card>
+
+        {me?.leading ? (
+          <div className="flex items-center gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-3 text-navy-900" role="status">
+            <Crown className="size-6 shrink-0 text-green-700" aria-hidden="true" />
+            <p>
+              <strong>You&apos;re winning, {me.nickname}!</strong> We&apos;d text you if someone outbids you.
+            </p>
+          </div>
+        ) : outbid ? (
+          <div className="flex items-center gap-3 rounded-card bg-navy-900 px-4 py-3 text-white" role="status">
+            <BellRing className="size-6 shrink-0 text-[#FFC93C]" aria-hidden="true" />
+            <p>
+              <strong>You&apos;ve been outbid!</strong> Your best was {dollars(me!.myTopCents!)}. Take it back?
+            </p>
+          </div>
+        ) : null}
+
+        <ChipGroup
+          label="Bid amount"
+          layout="fill"
+          value={String(selected)}
+          onChange={setChoice}
+          options={options.map((o) => ({ value: String(o), label: dollars(o) }))}
+        />
+        <PrimaryButton onClick={bid} disabled={busy || !state}>
+          Bid {dollars(selected)}
+        </PrimaryButton>
+        <p className="-mt-2 text-center text-sm text-ink-500">
+          You bid as <strong className="text-navy-900">{me?.nickname ?? "…"}</strong>. Nothing is charged.
+        </p>
+
+        {a && a.recent.length > 0 ? (
+          <section>
+            <SectionLabel>Latest bids</SectionLabel>
+            <ul className="divide-y divide-border rounded-card border border-border bg-card">
+              {a.recent.map((r) => (
+                <li key={r.at + r.nickname} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="min-w-0">
+                    <span className="block truncate font-display font-bold text-navy-900">
+                      {r.nickname}
+                      {r.nickname === me?.nickname ? " (you)" : ""}
+                    </span>
+                    <span className="block text-xs text-ink-500">
+                      {r.role} · {timeAgo(r.at)}
+                    </span>
+                  </span>
+                  <span className="font-display text-lg font-extrabold text-navy-900">{dollars(r.amountCents)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <SecondaryButton onClick={onDone} variant="navy" arrow>
+          I&apos;m done
+        </SecondaryButton>
+      </PageBody>
+    </>
+  );
+}
+
+// ── 4. Done ─────────────────────────────────────────────────────────────
+
+function Done({ state, role, onBid, onVotes }: { state: FairState | null; role: FairRole | null; onBid: () => void; onVotes: () => void }) {
+  const top = state?.businesses[0];
+  return (
+    <>
+      <GradientHeader eyebrow={`Outbid × ${CHARITY.short}`} watermark>
+        <Headline highlight="Outbid.">That&apos;s</Headline>
+        <HeaderSubtitle>
+          In the real auction, the winner pays {CHARITY.short} directly and gets a prize pass to redeem at the business.
+        </HeaderSubtitle>
+      </GradientHeader>
+      <PageBody>
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="px-4 py-4">
+            <Users className="size-6 text-teal-500" aria-hidden="true" />
+            <p className="mt-2 font-display text-3xl font-extrabold text-blue-600">{state?.voters.total ?? 0}</p>
+            <p className="text-sm text-ink-500">people have voted</p>
+          </Card>
+          <Card className="px-4 py-4">
+            <Gavel className="size-6 text-teal-500" aria-hidden="true" />
+            <p className="mt-2 font-display text-3xl font-extrabold text-blue-600">{state?.auction.bidCount ?? 0}</p>
+            <p className="text-sm text-ink-500">practice bids</p>
+          </Card>
+        </div>
+        {top && top.votes > 0 ? (
+          <p className="rounded-card bg-lime-50 px-4 py-3 text-navy-900">
+            Leading so far: <strong>{top.name}</strong> with {top.votes} vote{top.votes === 1 ? "" : "s"}.
+          </p>
+        ) : null}
+        <div className="rounded-card bg-navy-900 px-5 py-5 text-white">
+          <p className="font-display text-xl font-extrabold italic">
+            {role === "teacher" ? "Want your class in the competition?" : "Want to help ask a business?"}
+          </p>
+          <p className="mt-1 text-white/85">
+            {role === "teacher"
+              ? "Grades compete on points per person, and teachers have their own team. Come talk to us at the table."
+              : "You'd get a personal QR card, a cheat sheet and points for your grade. Come talk to us at the table."}
+          </p>
+        </div>
+        <PrimaryButton href="/demo" variant="gradient">
+          See the whole app
+        </PrimaryButton>
+        <div className="grid grid-cols-2 gap-3">
+          <SecondaryButton onClick={onBid}>Back to bidding</SecondaryButton>
+          <SecondaryButton onClick={onVotes}>Edit my votes</SecondaryButton>
+        </div>
+      </PageBody>
+    </>
+  );
+}

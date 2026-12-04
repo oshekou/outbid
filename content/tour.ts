@@ -333,7 +333,7 @@ export const CHAPTERS: TourChapter[] = [
         id: "raised",
         title: "What we raised together",
         body: [
-          "When it's over, everyone sees the result: the total for SF-Marin Food Bank, how much has already been paid, and what each class brought in.",
+          "When it's over, everyone sees the result: the total for St. Jude, how much has already been paid, and what each class brought in.",
           "Students, families and local businesses, all working for the same cause.",
         ],
         as: "everyone",

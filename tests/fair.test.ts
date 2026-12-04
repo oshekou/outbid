@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FAIR_BUSINESSES, PRACTICE_ITEM } from "@/content/fair";
+import { FAIR_IDEAS, PRACTICE_ITEM } from "@/content/fair";
 import {
   applyBid,
   applyFeedback,
   applyJoin,
   applyVote,
   bidInput,
+  businessKey,
   emptyBids,
   emptyPeople,
   feedbackInput,
@@ -20,7 +21,10 @@ import {
 
 const A = "aaaaaaaaaaaaaaaaaaaa";
 const B = "bbbbbbbbbbbbbbbbbbbb";
-const [b1, b2] = FAIR_BUSINESSES;
+const [i1, i2] = FAIR_IDEAS;
+const n1 = i1!.name;
+const n2 = i2!.name;
+const count = (s: ReturnType<typeof summarize>, name: string) => s.businesses.find((b) => b.key === businessKey(name))?.votes ?? 0;
 const t0 = new Date("2026-12-10T10:00:00Z");
 const later = (s: number) => new Date(t0.getTime() + s * 1000);
 
@@ -49,33 +53,39 @@ describe("fair people and votes", () => {
   });
 
   it("needs a name before voting, then tallies by role", () => {
-    expect(vote(emptyPeople(), { deviceId: A, picks: [b1!.id] })).toHaveProperty("error");
-    let doc = vote(twoPeople(), { deviceId: A, picks: [b1!.id, b2!.id] }) as PeopleDoc;
-    doc = vote(doc, { deviceId: B, picks: [b1!.id] }) as PeopleDoc;
-    doc = vote(doc, { deviceId: A, picks: [b2!.id] }) as PeopleDoc; // A changes their mind
+    expect(vote(emptyPeople(), { deviceId: A, picks: [n1] })).toHaveProperty("error");
+    let doc = vote(twoPeople(), { deviceId: A, picks: [n1, n2] }) as PeopleDoc;
+    doc = vote(doc, { deviceId: B, picks: [n1] }) as PeopleDoc;
+    doc = vote(doc, { deviceId: A, picks: [n2] }) as PeopleDoc; // A changes their mind
     const s = summarize(doc, emptyBids());
     expect(s.voters).toEqual({ total: 2, students: 1, teachers: 1, joined: 2 });
-    expect(s.businesses.find((b) => b.id === b1!.id)!.votes).toBe(1);
-    expect(s.businesses.find((b) => b.id === b2!.id)!.votes).toBe(1);
+    expect(count(s, n1)).toBe(1);
+    expect(count(s, n2)).toBe(1);
   });
 
-  it("rejects unknown businesses and empty ballots; allows real names that contain rude letters", () => {
-    expect(voteInput.safeParse({ deviceId: A, picks: ["nope"] }).success).toBe(false);
-    expect(vote(twoPeople(), { deviceId: A, picks: [] })).toHaveProperty("error");
-    expect(voteInput.safeParse({ deviceId: A, picks: [], suggestion: "Bass Pro Shops" }).success).toBe(true);
-    expect(voteInput.safeParse({ deviceId: A, picks: [], suggestion: "Associated Grocers" }).success).toBe(true);
+  it("counts typed-in businesses, however they're spelled", () => {
+    let doc = vote(twoPeople(), { deviceId: A, picks: ["Mill Valley Pizza", "sol food"] }) as PeopleDoc;
+    doc = vote(doc, { deviceId: B, picks: ["  mill valley pizza "] }) as PeopleDoc;
+    const s = summarize(doc, emptyBids());
+    const mvp = s.businesses.find((b) => b.key === businessKey("Mill Valley Pizza"))!;
+    expect(mvp).toMatchObject({ name: "Mill Valley Pizza", votes: 2, students: 1, teachers: 1, idea: false });
+    // A typed idea snaps to the idea's exact name
+    expect(doc.people[A]!.picks).toContain("Sol Food");
+    expect(s.businesses[0]!.name).toBe("Mill Valley Pizza");
   });
 
-  it("groups duplicate suggestions", () => {
-    let doc = vote(twoPeople(), { deviceId: A, picks: [], suggestion: "Mill Valley Pizza" }) as PeopleDoc;
-    doc = vote(doc, { deviceId: B, picks: [], suggestion: "mill valley pizza!" }) as PeopleDoc;
-    expect(summarize(doc, emptyBids()).suggestions).toEqual([{ text: "Mill Valley Pizza", count: 2 }]);
+  it("rejects empty, duplicate, too many and rude picks; allows real names with rude letters inside", () => {
+    expect(voteInput.safeParse({ deviceId: A, picks: [] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["Sol Food", "sol food"] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["A1", "B2", "C3", "D4"] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["shit pizza"] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["Bass Pro Shops", "Associated Grocers"] }).success).toBe(true);
   });
 });
 
 describe("fair feedback and responses", () => {
   it("stores feedback by person and exports it by name", () => {
-    let doc = vote(twoPeople(), { deviceId: A, picks: [b1!.id], suggestion: "=HYPERLINK(1)" }) as PeopleDoc;
+    let doc = vote(twoPeople(), { deviceId: A, picks: ["=HYPERLINK(1)", n1] }) as PeopleDoc;
     doc = applyFeedback(doc, feedbackInput.parse({ deviceId: A, rating: 5, wouldUse: "yes", comment: "So fun" })) as PeopleDoc;
     const bids = bid(emptyBids(), doc, { deviceId: A, amountCents: PRACTICE_ITEM.startCents }, t0) as BidsDoc;
     const rows = responses(doc, bids);
@@ -84,8 +94,8 @@ describe("fair feedback and responses", () => {
     const csv = responsesCsv(rows);
     expect(csv.split("\n")[0]).toContain('"Name"');
     expect(csv).toContain('"Lightning Bolt"');
-    expect(csv).toContain(`"${b1!.name}"`);
-    expect(csv).toContain(`"'=HYPERLINK(1)"`); // spreadsheet formulas are neutralised
+    expect(csv).toContain(n1);
+    expect(csv).toContain(`"'=HYPERLINK(1); ${n1}"`); // spreadsheet formulas are neutralised
   });
 
   it("needs a name before feedback", () => {
@@ -118,7 +128,7 @@ describe("fair practice auction", () => {
   it("never exposes device ids in public state", () => {
     const people = twoPeople();
     const d1 = bid(emptyBids(), people, { deviceId: A, amountCents: 2500 }, t0) as BidsDoc;
-    const json = JSON.stringify(summarize(vote(people, { deviceId: A, picks: [b1!.id] }) as PeopleDoc, d1));
+    const json = JSON.stringify(summarize(vote(people, { deviceId: A, picks: [n1] }) as PeopleDoc, d1));
     expect(json).not.toContain(A);
     expect(json).not.toContain(B);
   });

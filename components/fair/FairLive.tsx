@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Crown, Eye, EyeOff, Gavel, GraduationCap, School, Users } from "lucide-react";
+import { Crown, Gavel, GraduationCap, School, Users } from "lucide-react";
 import { BusinessLogo } from "@/components/app/ItemArt";
 import { Logo, QRCode } from "@/components/ui";
 import { CHARITY, PRACTICE_ITEM } from "@/content/fair";
@@ -13,7 +13,6 @@ const noop = () => () => {};
 /** Big screen for the fair table: QR to join, live votes, live practice auction. */
 export function FairLive() {
   const [state, setState] = useState<FairState | null>(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
 
   useEffect(() => {
@@ -35,6 +34,10 @@ export function FairLive() {
   }, []);
 
   const max = Math.max(1, ...(state?.businesses.map((b) => b.votes) ?? [1]));
+  // Top 5: everything with votes first; before anyone votes, the ideas show at 0.
+  const all = state?.businesses ?? [];
+  const top = all.slice(0, 5);
+  const others = all.filter((b) => b.votes > 0).length - top.filter((b) => b.votes > 0).length;
   const joinUrl = origin ? `${origin}/fair` : "";
 
   return (
@@ -68,10 +71,10 @@ export function FairLive() {
           <h1 className="font-display text-[clamp(2rem,3.2vw,3.2rem)] leading-none font-extrabold tracking-[-0.04em] italic">
             Who should we <span className="text-lime-400">ask?</span>
           </h1>
-          <p className="mt-2 text-lg text-white/85">Live votes: which local businesses should donate to our silent auction</p>
+          <p className="mt-2 text-lg text-white/85">Live votes: the Marin businesses you want us to ask to donate</p>
           <ol className="mt-6 space-y-3">
-            {(state?.businesses ?? []).map((b, i) => (
-              <li key={b.id} className="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-sm">
+            {top.map((b, i) => (
+              <li key={b.key} className="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-sm">
                 <span className="w-7 font-display text-3xl font-extrabold text-lime-400 italic">{i + 1}</span>
                 <BusinessLogo name={b.name} logo={b.logo} size="sm" className="size-14" />
                 <div className="min-w-0 flex-1">
@@ -89,27 +92,11 @@ export function FairLive() {
               </li>
             ))}
           </ol>
-          <div className="mt-5 rounded-2xl bg-navy-900/40 px-4 py-3">
-            <div className="flex items-center justify-between">
-              <p className="font-display font-bold">Suggested by the crowd ({state?.suggestions.length ?? 0})</p>
-              <button
-                type="button"
-                onClick={() => setShowSuggestions((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-bold hover:bg-white/20"
-                aria-pressed={showSuggestions}
-              >
-                {showSuggestions ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
-                {showSuggestions ? "Hide" : "Show"}
-              </button>
-            </div>
-            {showSuggestions ? (
-              <p className="mt-2 leading-relaxed text-white/90">
-                {state?.suggestions.length
-                  ? state.suggestions.map((s) => `${s.text}${s.count > 1 ? ` (${s.count})` : ""}`).join(" · ")
-                  : "No suggestions yet."}
-              </p>
-            ) : null}
-          </div>
+          {others > 0 ? (
+            <p className="mt-4 text-white/80">
+              + {others} more {others === 1 ? "business" : "businesses"} named by the crowd
+            </p>
+          ) : null}
         </section>
 
         {/* Practice auction */}

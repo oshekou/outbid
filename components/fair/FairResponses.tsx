@@ -3,12 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, Lock, RefreshCw, Search, Star } from "lucide-react";
 import { Card, GradientHeader, Headline, HeaderSubtitle, PageBody, PageShell, PrimaryButton, SecondaryButton, TextField } from "@/components/ui";
-import { FAIR_BUSINESSES } from "@/content/fair";
 import type { Response } from "@/lib/fair/logic";
 import { timeAgo } from "@/lib/format";
 
 const KEY = "outbid:fair-host-key";
-const bizName = (id: string) => FAIR_BUSINESSES.find((b) => b.id === id)?.name ?? id;
 const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 
 type Load = { status: "idle" | "loading" | "ok" | "wrong-key" | "not-set" | "error"; rows: Response[]; round?: string };
@@ -140,13 +138,7 @@ export function FairResponses() {
                         </p>
                       </div>
                       <p className="text-sm text-navy-900">
-                        <strong>Picks:</strong> {r.picks.length ? r.picks.map(bizName).join(", ") : "none"}
-                        {r.suggestion ? (
-                          <>
-                            {" "}
-                            · <strong>Suggested:</strong> {r.suggestion}
-                          </>
-                        ) : null}
+                        <strong>Picks:</strong> {r.picks.length ? r.picks.join(", ") : "none"}
                       </p>
                       <p className="text-sm text-navy-900">
                         <strong>Practice bids:</strong> {r.bids ? `${r.bids}, highest ${dollars(r.topBidCents!)}` : "none"}

@@ -4,7 +4,7 @@
  */
 
 import { z } from "zod";
-import { FAIR_BUSINESSES, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
+import { FAIR_IDEAS, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
 
 export type FairRole = "student" | "teacher";
 export type WouldUse = "yes" | "maybe" | "no";
@@ -16,8 +16,8 @@ export type Person = {
   name: string;
   role: FairRole;
   joinedAt: string;
+  /** Business names as typed (or tapped from the ideas), up to MAX_PICKS. */
   picks: string[];
-  suggestion: string | null;
   votedAt: string | null;
   feedback: Feedback | null;
 };
@@ -52,19 +52,40 @@ export const nameSchema = z
 
 export const joinInput = z.object({ deviceId: deviceIdSchema, name: nameSchema, role: roleSchema });
 
+/**
+ * "Sol Food", "sol food!" and "The Sol Food" all count as the same business.
+ * Used to group votes; the name people see is the idea's name or the first spelling typed.
+ */
+export function businessKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^the /, "")
+    .replace(/ /g, "");
+}
+
+const businessName = z
+  .string()
+  .transform(clean)
+  .pipe(
+    z
+      .string()
+      .min(2, "Type a business name")
+      .max(40, "Keep business names under 40 characters")
+      .refine(isClean, "Please name a real business")
+      .refine((s) => businessKey(s).length >= 2, "Type a business name"),
+  );
+
 export const voteInput = z.object({
   deviceId: deviceIdSchema,
   picks: z
-    .array(z.string())
+    .array(businessName)
+    .min(1, "Add at least one business")
     .max(MAX_PICKS, `Pick up to ${MAX_PICKS}`)
-    .refine((ids) => ids.every((id) => FAIR_BUSINESSES.some((b) => b.id === id)), "Unknown business")
-    .refine((ids) => new Set(ids).size === ids.length, "Duplicate pick"),
-  suggestion: z
-    .string()
-    .max(60, "Keep it under 60 characters")
-    .nullish()
-    .transform((s) => (s && clean(s) ? clean(s) : null))
-    .refine((s) => !s || isClean(s), "Please suggest a real business"),
+    .refine((names) => new Set(names.map(businessKey)).size === names.length, "You added the same business twice"),
 });
 
 export const feedbackInput = z.object({
@@ -88,16 +109,16 @@ export function applyJoin(doc: PeopleDoc, input: z.output<typeof joinInput>, now
   const cur = doc.people[input.deviceId];
   const person: Person = cur
     ? { ...cur, name: input.name, role: input.role }
-    : { name: input.name, role: input.role, joinedAt: now.toISOString(), picks: [], suggestion: null, votedAt: null, feedback: null };
+    : { name: input.name, role: input.role, joinedAt: now.toISOString(), picks: [], votedAt: null, feedback: null };
   return { v: 2, people: { ...doc.people, [input.deviceId]: person } };
 }
 
-/** Record (or replace) this person's business picks. Needs at least one pick or a suggestion. */
+/** Record (or replace) this person's business picks. A tapped idea is stored with its exact name. */
 export function applyVote(doc: PeopleDoc, input: z.output<typeof voteInput>, now = new Date()): PeopleDoc | Err {
   const cur = doc.people[input.deviceId];
   if (!cur) return NOT_JOINED;
-  if (input.picks.length === 0 && !input.suggestion) return { error: "Pick at least one business, or suggest one" };
-  const person: Person = { ...cur, picks: input.picks, suggestion: input.suggestion, votedAt: now.toISOString() };
+  const picks = input.picks.map((n) => FAIR_IDEAS.find((i) => businessKey(i.name) === businessKey(n))?.name ?? n);
+  const person: Person = { ...cur, picks, votedAt: now.toISOString() };
   return { v: 2, people: { ...doc.people, [input.deviceId]: person } };
 }
 
@@ -139,8 +160,8 @@ export function applyBid(doc: BidsDoc, input: z.output<typeof bidInput>, person:
 
 export type FairState = {
   voters: { total: number; students: number; teachers: number; joined: number };
-  businesses: { id: string; name: string; kind: string; logo: string | null; votes: number; students: number; teachers: number }[];
-  suggestions: { text: string; count: number }[];
+  /** Every business anyone picked, most votes first. Ideas nobody picked come last with 0. */
+  businesses: { key: string; name: string; kind: string | null; logo: string | null; idea: boolean; votes: number; students: number; teachers: number }[];
   auction: {
     top: { amountCents: number; name: string; role: FairRole } | null;
     minimumCents: number;
@@ -155,23 +176,33 @@ export type FairState = {
 export function summarize(people: PeopleDoc, bids: BidsDoc, deviceId?: string): FairState {
   const all = Object.values(people.people);
   const voted = all.filter((p) => p.votedAt);
-  const businesses = FAIR_BUSINESSES.map((b) => {
-    const mine = voted.filter((p) => p.picks.includes(b.id));
-    return {
-      ...b,
-      votes: mine.length,
-      students: mine.filter((p) => p.role === "student").length,
-      teachers: mine.filter((p) => p.role === "teacher").length,
-    };
-  }).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
-
-  const counts = new Map<string, { text: string; count: number }>();
-  for (const p of voted) {
-    if (!p.suggestion) continue;
-    const key = p.suggestion.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const cur = counts.get(key);
-    counts.set(key, { text: cur?.text ?? p.suggestion, count: (cur?.count ?? 0) + 1 });
+  const tally = new Map<string, FairState["businesses"][number]>();
+  for (const idea of FAIR_IDEAS) {
+    tally.set(businessKey(idea.name), { key: businessKey(idea.name), name: idea.name, kind: idea.kind, logo: idea.logo, idea: true, votes: 0, students: 0, teachers: 0 });
   }
+  // For typed-in businesses, show the most common spelling (ties go to the better-capitalized one).
+  const spellings = new Map<string, Map<string, number>>();
+  for (const p of voted) {
+    for (const pick of p.picks) {
+      const key = businessKey(pick);
+      const row = tally.get(key) ?? { key, name: pick, kind: null, logo: null, idea: false, votes: 0, students: 0, teachers: 0 };
+      row.votes += 1;
+      if (p.role === "student") row.students += 1;
+      else row.teachers += 1;
+      tally.set(key, row);
+      if (!row.idea) {
+        const forKey = spellings.get(key) ?? new Map<string, number>();
+        forKey.set(pick, (forKey.get(pick) ?? 0) + 1);
+        spellings.set(key, forKey);
+      }
+    }
+  }
+  const capitals = (t: string) => (t.match(/\b[A-Z]/g) ?? []).length;
+  for (const [key, forKey] of spellings) {
+    const best = [...forKey.entries()].sort((x, y) => y[1] - x[1] || capitals(y[0]) - capitals(x[0]) || x[0].length - y[0].length)[0]!;
+    tally.get(key)!.name = best[0];
+  }
+  const businesses = [...tally.values()].sort((a, b) => b.votes - a.votes || Number(b.idea) - Number(a.idea) || a.name.localeCompare(b.name));
 
   const top = topBid(bids);
   const state: FairState = {
@@ -182,7 +213,6 @@ export function summarize(people: PeopleDoc, bids: BidsDoc, deviceId?: string): 
       joined: all.length,
     },
     businesses,
-    suggestions: [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 20),
     auction: {
       top: top ? { amountCents: top.amountCents, name: top.name, role: top.role } : null,
       minimumCents: minimumBid(bids),
@@ -226,15 +256,13 @@ const csvCell = (v: unknown) => {
 };
 
 export function responsesCsv(rows: Response[]) {
-  const nameOf = (id: string) => FAIR_BUSINESSES.find((b) => b.id === id)?.name ?? id;
-  const head = ["Name", "Role", "Joined", "Business picks", "Suggested business", "Rating (1-5)", "Would use it", "Comment", "Practice bids", "Highest bid ($)"];
+  const head = ["Name", "Role", "Joined", "Business picks", "Rating (1-5)", "Would use it", "Comment", "Practice bids", "Highest bid ($)"];
   const lines = rows.map((r) =>
     [
       r.name,
       r.role,
       r.joinedAt,
-      r.picks.map(nameOf).join("; "),
-      r.suggestion,
+      r.picks.join("; "),
       r.feedback?.rating,
       r.feedback?.wouldUse,
       r.feedback?.comment,

@@ -7,7 +7,7 @@
  * Change this to start fresh: votes and bids are stored under this name, so a new
  * value means an empty vote and a new practice auction (old data stays in Blob storage).
  */
-export const FAIR_ROUND = "fair-2026-12-test";
+export const FAIR_ROUND = "fair-2026-12-test2";
 
 export const CHARITY = {
   name: "St. Jude Children's Research Hospital",
@@ -17,8 +17,7 @@ export const CHARITY = {
     "St. Jude treats kids with cancer and other life-threatening diseases. Families never receive a bill from St. Jude for treatment, travel, housing or food.",
 };
 
-export type FairBusiness = {
-  id: string;
+export type FairIdea = {
   name: string;
   /** Short description shown under the name. */
   kind: string;
@@ -27,14 +26,19 @@ export type FairBusiness = {
 };
 
 /**
- * Businesses people can vote on.
- * TODO(confirm): replace with the list the team sends. Ids must stay stable once voting starts.
+ * Popular Marin spots shown as tap-to-add ideas. People can also type any business,
+ * and typed-in names count as votes just the same.
+ * TODO(confirm): check these are still open and add or swap any the team prefers.
  */
-export const FAIR_BUSINESSES: FairBusiness[] = [
-  { id: "gotts-roadside", name: "Gott's Roadside", kind: "Burgers and shakes", logo: "/businesses/gotts-roadside.png" },
-  { id: "tennis-nation", name: "Brad Gilbert Tennis Nation", kind: "Tennis shop", logo: "/businesses/tennis-nation.png" },
-  { id: "focaccia-bakery", name: "Focaccia Bakery", kind: "Bakery", logo: null },
-  { id: "flyte-racquet-club", name: "Flyte Racquet Club", kind: "Racquet club", logo: null },
+export const FAIR_IDEAS: FairIdea[] = [
+  { name: "Sol Food", kind: "Puerto Rican food · San Rafael", logo: null },
+  { name: "Equator Coffees", kind: "Coffee · Mill Valley", logo: null },
+  { name: "Pizzeria Picco", kind: "Pizza and soft serve · Larkspur", logo: null },
+  { name: "Joe's Taco Lounge", kind: "Tacos · Mill Valley", logo: null },
+  { name: "Gott's Roadside", kind: "Burgers and shakes · Greenbrae", logo: "/businesses/gotts-roadside.png" },
+  { name: "Book Passage", kind: "Bookstore · Corte Madera", logo: null },
+  { name: "Lark Theater", kind: "Movie theater · Larkspur", logo: null },
+  { name: "Brad Gilbert Tennis Nation", kind: "Tennis shop", logo: "/businesses/tennis-nation.png" },
 ];
 
 /** How many businesses each person can pick. */

@@ -8,12 +8,14 @@ import {
   Gavel,
   GraduationCap,
   HeartHandshake,
+  Plus,
   School,
   ShieldCheck,
   Star,
   Store,
   User,
   Users,
+  X,
 } from "lucide-react";
 import { BusinessLogo, ItemArt } from "@/components/app/ItemArt";
 import { useToast } from "@/components/app/Toast";
@@ -33,8 +35,8 @@ import {
   TextField,
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { CHARITY, FAIR_BUSINESSES, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
-import type { FairRole, FairState, Person, WouldUse } from "@/lib/fair/logic";
+import { CHARITY, FAIR_IDEAS, MAX_PICKS, PRACTICE_ITEM } from "@/content/fair";
+import { businessKey, type FairRole, type FairState, type Person, type WouldUse } from "@/lib/fair/logic";
 import { timeAgo } from "@/lib/format";
 
 type Step = "welcome" | "vote" | "voted" | "bid" | "feedback" | "done";
@@ -277,21 +279,34 @@ function Welcome({ device, progress, person, onJoined, onError }: Common & { per
   );
 }
 
-// ── 2. Vote ─────────────────────────────────────────────────────────────
+// ── 2. Vote: type any business, or tap a popular Marin idea ─────────────
 
 function Vote({ device, progress, person, onBack, onVoted, onError }: Common & { person: Person | null; onBack: () => void; onVoted: (s: FairState) => void }) {
   const [picks, setPicks] = useState<string[]>(person?.picks ?? []);
-  const [suggestion, setSuggestion] = useState(person?.suggestion ?? "");
+  const [draft, setDraft] = useState("");
+  const [draftError, setDraftError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const full = picks.length >= MAX_PICKS;
+  const has = (name: string) => picks.some((p) => businessKey(p) === businessKey(name));
 
-  function toggle(id: string) {
-    setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX_PICKS ? p : [...p, id]));
+  function add(raw: string) {
+    const name = raw.trim().replace(/\s+/g, " ");
+    if (businessKey(name).length < 2) return setDraftError("Type a business name");
+    if (has(name)) return setDraftError("You already added that one");
+    if (full) return setDraftError(`You can pick up to ${MAX_PICKS}. Remove one first.`);
+    setPicks((p) => [...p, name.slice(0, 40)]);
+    setDraft("");
+    setDraftError(null);
+  }
+
+  function remove(name: string) {
+    setPicks((p) => p.filter((x) => businessKey(x) !== businessKey(name)));
   }
 
   async function submit() {
-    if (picks.length === 0 && !suggestion.trim()) return onError("Pick at least one business, or suggest one");
+    if (picks.length === 0) return onError("Add at least one business");
     setBusy(true);
-    const r = await post("/api/fair/vote", { deviceId: device, picks, suggestion: suggestion.trim() || null });
+    const r = await post("/api/fair/vote", { deviceId: device, picks });
     setBusy(false);
     if (r.ok) onVoted(r.state);
     else onError(r.error);
@@ -302,61 +317,98 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
       <Header progress={progress} onBack={onBack}>
         <Headline highlight="ask?">Who should we</Headline>
         <HeaderSubtitle>
-          {person?.name ? `${person.name}, pick` : "Pick"} up to {MAX_PICKS} local businesses we should ask to donate an item for {CHARITY.short}.
+          {person?.name ? `${person.name}, which` : "Which"} local businesses should we ask to donate an item for {CHARITY.short}? Name up to {MAX_PICKS}.
         </HeaderSubtitle>
       </Header>
       <PageBody>
-        <ul className="space-y-3" role="group" aria-label={`Businesses, pick up to ${MAX_PICKS}`}>
-          {FAIR_BUSINESSES.map((b) => {
-            const on = picks.includes(b.id);
-            const full = !on && picks.length >= MAX_PICKS;
-            return (
-              <li key={b.id}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            add(draft);
+          }}
+          className="flex items-end gap-2.5"
+        >
+          <TextField
+            className="min-w-0 flex-1"
+            label="Type a business"
+            icon={<Store />}
+            placeholder="Your favorite spot in Marin"
+            autoComplete="off"
+            enterKeyHint="done"
+            maxLength={40}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setDraftError(null);
+            }}
+            error={draftError}
+            disabled={full}
+          />
+          <SecondaryButton type="submit" variant="navy" className="w-auto shrink-0 px-5" icon={<Plus />} disabled={full || !draft.trim()}>
+            Add
+          </SecondaryButton>
+        </form>
+
+        <section aria-label="Your picks">
+          <SectionLabel aside={`${picks.length} of ${MAX_PICKS}`}>Your picks</SectionLabel>
+          {picks.length === 0 ? (
+            <p className="rounded-card border border-dashed border-border px-4 py-5 text-center text-ink-500">
+              Type a business above, or tap an idea below.
+            </p>
+          ) : (
+            <ol className="space-y-2.5">
+              {picks.map((name, i) => {
+                const idea = FAIR_IDEAS.find((x) => businessKey(x.name) === businessKey(name));
+                return (
+                  <li key={businessKey(name)} className="animate-fade-in flex items-center gap-3 rounded-card border-[1.5px] border-lime-400 bg-lime-50 px-4 py-2.5">
+                    <span className="w-5 font-display text-lg font-extrabold text-green-700">{i + 1}</span>
+                    <BusinessLogo name={idea?.name ?? name} logo={idea?.logo ?? null} size="sm" className="border border-border" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display font-extrabold text-navy-900">{idea?.name ?? name}</span>
+                      {idea ? <span className="block truncate text-xs text-ink-500">{idea.kind}</span> : null}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => remove(name)}
+                      aria-label={`Remove ${name}`}
+                      className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-navy-900 hover:bg-chip focus-visible:outline-3 focus-visible:outline-blue-600"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+
+        <section>
+          <SectionLabel>Ideas: popular in Marin</SectionLabel>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Business ideas, tap to add">
+            {FAIR_IDEAS.map((idea) => {
+              const on = has(idea.name);
+              return (
                 <button
+                  key={idea.name}
                   type="button"
-                  role="checkbox"
-                  aria-checked={on}
-                  aria-disabled={full}
-                  onClick={() => toggle(b.id)}
+                  aria-pressed={on}
+                  disabled={!on && full}
+                  onClick={() => (on ? remove(idea.name) : add(idea.name))}
                   className={cn(
-                    "flex w-full items-center gap-4 rounded-card border-[1.5px] px-4 py-3 text-left transition active:scale-[0.99]",
-                    "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
-                    on ? "border-lime-400 bg-lime-50" : "border-border bg-card hover:border-teal-500",
-                    full && "opacity-50",
+                    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.92rem] font-bold transition",
+                    "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40",
+                    on ? "bg-navy-900 text-white" : "bg-chip text-navy-800 hover:bg-border",
                   )}
                 >
-                  <BusinessLogo name={b.name} logo={b.logo} size="sm" className="size-14 border border-border" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg leading-tight font-extrabold text-navy-900">{b.name}</span>
-                    <span className="block text-sm text-ink-500">{b.kind}</span>
-                  </span>
-                  <span
-                    className={cn(
-                      "grid size-8 shrink-0 place-items-center rounded-full border-2",
-                      on ? "border-green-500 bg-green-500 text-white" : "border-border text-transparent",
-                    )}
-                    aria-hidden="true"
-                  >
-                    <Check className="size-5" strokeWidth={3} />
-                  </span>
+                  {on ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                  {idea.name}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="text-center text-sm text-ink-500" aria-live="polite">
-          {picks.length} of {MAX_PICKS} picked
-        </p>
-        <TextField
-          label="Know another business?"
-          aside="optional"
-          placeholder="Name a local business"
-          value={suggestion}
-          onChange={(e) => setSuggestion(e.target.value)}
-          maxLength={60}
-          hint="We'll add the most-suggested ones to the list."
-        />
-        <PrimaryButton onClick={submit} disabled={busy}>
+              );
+            })}
+          </div>
+        </section>
+
+        <PrimaryButton onClick={submit} disabled={busy || picks.length === 0}>
           {person?.votedAt ? "Update my votes" : "Send my votes"}
         </PrimaryButton>
       </PageBody>
@@ -369,7 +421,8 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
 function Voted({ state, progress, onChange, onNext }: { state: FairState | null; progress: number; onChange: () => void; onNext: () => void }) {
   const total = state?.voters.total ?? 0;
   const max = Math.max(1, ...(state?.businesses.map((b) => b.votes) ?? [1]));
-  const mine = new Set(state?.me?.person?.picks ?? []);
+  const mine = new Set((state?.me?.person?.picks ?? []).map(businessKey));
+  const shown = (state?.businesses ?? []).filter((b) => b.votes > 0).slice(0, 8);
   return (
     <>
       <Header progress={progress}>
@@ -380,15 +433,15 @@ function Voted({ state, progress, onChange, onNext }: { state: FairState | null;
       </Header>
       <PageBody>
         <ul className="space-y-3">
-          {(state?.businesses ?? []).map((b, i) => (
-            <li key={b.id} className="rounded-card border border-border bg-card px-4 py-3">
+          {shown.map((b, i) => (
+            <li key={b.key} className="rounded-card border border-border bg-card px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="w-5 font-display text-lg font-extrabold text-blue-600">{i + 1}</span>
                 <BusinessLogo name={b.name} logo={b.logo} size="sm" className="border border-border" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display font-extrabold text-navy-900">{b.name}</span>
                   <span className="block text-xs text-ink-500">
-                    {mine.has(b.id) ? <strong className="text-green-700">Your pick · </strong> : null}
+                    {mine.has(b.key) ? <strong className="text-green-700">Your pick · </strong> : null}
                     {b.students} student{b.students === 1 ? "" : "s"} · {b.teachers} teacher{b.teachers === 1 ? "" : "s"}
                   </span>
                 </span>

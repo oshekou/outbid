@@ -105,12 +105,13 @@ export function BusinessLogo({
           <div
             className={cn(
               "font-display leading-none font-extrabold tracking-[-0.03em] break-all text-blue-600 uppercase",
-              size === "sm" && "text-[0.55rem]",
+              size === "sm" && "text-lg tracking-normal",
               size === "md" && (main.length > 6 ? "text-[0.7rem]" : "text-sm"),
               size === "lg" && (main.length > 6 ? "text-base" : "text-xl"),
             )}
           >
-            {main}
+            {/* Small tiles can't fit a word: show initials ("Equator Coffees" → "EC"). */}
+            {size === "sm" ? words.slice(0, 2).map((w) => w.replace(/[^\p{L}\p{N}]/gu, "").charAt(0)).join("") || main.charAt(0) : main}
           </div>
           {rest && size !== "sm" ? (
             <div

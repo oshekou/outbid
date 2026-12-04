@@ -14,7 +14,8 @@ Running log against `BUILD_PLAN.md`. Newest at the top.
   feedback QR). "Olivia to add" boxes mark personal parts still to write (`content/story.ts`).
 - Pitch deck has a final "Your turn" slide with the /fair QR code.
 - St. Jude is now the charity across the demo.
-- **To do before the fair:** real business list in `content/fair.ts`; set `FAIR_HOST_KEY`;
+- Voting is free text (any business, up to 3) plus tap-to-add ideas (`FAIR_IDEAS`, popular Marin spots).
+- **To do before the fair:** check the ideas list in `content/fair.ts`; set `FAIR_HOST_KEY`;
   switch `FAIR_ROUND` from `fair-2026-12-test` to a clean name.
 
 ## Demo story is now a guided tour (Nov 30)

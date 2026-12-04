@@ -1,6 +1,5 @@
 import { Logo, QRCode } from "@/components/ui";
 import { CHARITY, FAIR_PUBLIC_URL, SCAN_CALL } from "@/content/fair";
-import { storyTitle } from "@/content/story";
 
 export const metadata = { title: "Scan to give feedback (poster)", robots: { index: false, follow: false } };
 
@@ -45,7 +44,6 @@ export default function Poster() {
         <p>
           Every dollar goes to <strong>{CHARITY.name}</strong>
         </p>
-        <p className="mt-0.5 text-ink-500">{storyTitle.eyebrow}</p>
       </footer>
     </div>
   );

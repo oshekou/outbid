@@ -8,6 +8,7 @@ import {
   Gavel,
   GraduationCap,
   HeartHandshake,
+  Lightbulb,
   Plus,
   School,
   ShieldCheck,
@@ -317,7 +318,7 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
       <Header progress={progress} onBack={onBack}>
         <Headline highlight="ask?">Who should we</Headline>
         <HeaderSubtitle>
-          {person?.name ? `${person.name}, which` : "Which"} local businesses should we ask to donate an item for {CHARITY.short}? Name up to {MAX_PICKS}.
+          {person?.name ? `${person.name}, what` : "What"} would you love to bid on? Name a local business we should ask to donate for {CHARITY.short}. Up to {MAX_PICKS}.
         </HeaderSubtitle>
       </Header>
       <PageBody>
@@ -330,9 +331,9 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
         >
           <TextField
             className="min-w-0 flex-1"
-            label="Type a business"
-            icon={<Store />}
-            placeholder="Any Marin business"
+            label="Your idea"
+            icon={<Lightbulb />}
+            placeholder="Shop, class, adventure…"
             autoComplete="off"
             enterKeyHint="done"
             maxLength={40}
@@ -348,12 +349,13 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
             Add
           </SecondaryButton>
         </form>
+        <p className="-mt-3 text-sm text-ink-500">Your own ideas are the best ones: a favorite shop, restaurant, class or adventure.</p>
 
         <section aria-label="Your picks">
           <SectionLabel aside={`${picks.length} of ${MAX_PICKS}`}>Your picks</SectionLabel>
           {picks.length === 0 ? (
             <p className="rounded-card border border-dashed border-border px-4 py-5 text-center text-ink-500">
-              Type a business above, or tap an idea below.
+              Type your own idea above, or tap one below.
             </p>
           ) : (
             <ol className="space-y-2.5">
@@ -383,7 +385,7 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
         </section>
 
         <section>
-          <SectionLabel>Ideas: cool things in Marin</SectionLabel>
+          <SectionLabel>Need inspiration? Tap one</SectionLabel>
           <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Business ideas, tap to add">
             {FAIR_IDEAS.map((idea) => {
               const on = has(idea.name);

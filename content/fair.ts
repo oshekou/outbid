@@ -26,21 +26,17 @@ export type FairIdea = {
 };
 
 /**
- * Ideas people can tap: Marin businesses and the kind of experience they could donate.
- * People can also type any business; typed-in names count as votes just the same.
- * TODO(confirm): check each business before the fair and swap in the team's favourites.
+ * A few ideas people can tap (the team's list, Dec 4). The app encourages people to type
+ * their own idea first; typed-in names count as votes just the same.
  */
 export const FAIR_IDEAS: FairIdea[] = [
-  { name: "Equator Coffees", kind: "A month of coffee · Mill Valley", logo: null },
-  { name: "Seaplane Adventures", kind: "Scenic seaplane flight · Mill Valley", logo: null },
-  { name: "Flyte Racquet Club", kind: "Pickleball session, gear included", logo: null },
-  { name: "Gravity Vault", kind: "Rock climbing day", logo: null },
-  { name: "Peacock Gap Golf Club", kind: "Tee time for four · San Rafael", logo: null },
-  { name: "Modern Sailing", kind: "Sail on the bay · Sausalito", logo: null },
-  { name: "Sea Trek", kind: "Kayak or paddleboard tour · Sausalito", logo: null },
-  { name: "Live Water Surf Shop", kind: "Surf lesson · Stinson Beach", logo: null },
-  { name: "Five Brooks Ranch", kind: "Trail ride · Point Reyes", logo: null },
-  { name: "Lark Theater", kind: "Private movie screening · Larkspur", logo: null },
+  { name: "iFLY", kind: "Indoor skydiving", logo: null },
+  { name: "Seaplane Adventures", kind: "Scenic seaplane flight · Sausalito", logo: null },
+  { name: "Peacock Gap Golf Club", kind: "Tee time · San Rafael", logo: null },
+  { name: "Flyte Racquet Club", kind: "Pickleball gear + a day pass", logo: null },
+  { name: "Gravity Vault", kind: "Rock climbing", logo: null },
+  { name: "Equator Coffees", kind: "A month of drinks", logo: null },
+  { name: "Starbucks", kind: "A month of drinks", logo: null },
 ];
 
 /** How many businesses each person can pick. */

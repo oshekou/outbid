@@ -53,7 +53,7 @@ export const nameSchema = z
 export const joinInput = z.object({ deviceId: deviceIdSchema, name: nameSchema, role: roleSchema });
 
 /**
- * "Sea Trek", "sea trek!" and "The Sea Trek" all count as the same business.
+ * "Gravity Vault", "gravity vault!" and "The Gravity Vault" all count as the same business.
  * Used to group votes; the name people see is the idea's name or the first spelling typed.
  */
 export function businessKey(name: string) {

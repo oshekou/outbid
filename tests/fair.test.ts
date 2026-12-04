@@ -76,7 +76,7 @@ describe("fair people and votes", () => {
 
   it("rejects empty, duplicate, too many and rude picks; allows real names with rude letters inside", () => {
     expect(voteInput.safeParse({ deviceId: A, picks: [] }).success).toBe(false);
-    expect(voteInput.safeParse({ deviceId: A, picks: ["Sea Trek", "sea trek"] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["Gravity Vault", "gravity vault"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["A1", "B2", "C3", "D4"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["shit pizza"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["Bass Pro Shops", "Associated Grocers"] }).success).toBe(true);

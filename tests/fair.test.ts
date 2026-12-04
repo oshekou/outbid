@@ -64,19 +64,19 @@ describe("fair people and votes", () => {
   });
 
   it("counts typed-in businesses, however they're spelled", () => {
-    let doc = vote(twoPeople(), { deviceId: A, picks: ["Mill Valley Pizza", "sol food"] }) as PeopleDoc;
+    let doc = vote(twoPeople(), { deviceId: A, picks: ["Mill Valley Pizza", "equator coffees"] }) as PeopleDoc;
     doc = vote(doc, { deviceId: B, picks: ["  mill valley pizza "] }) as PeopleDoc;
     const s = summarize(doc, emptyBids());
     const mvp = s.businesses.find((b) => b.key === businessKey("Mill Valley Pizza"))!;
     expect(mvp).toMatchObject({ name: "Mill Valley Pizza", votes: 2, students: 1, teachers: 1, idea: false });
     // A typed idea snaps to the idea's exact name
-    expect(doc.people[A]!.picks).toContain("Sol Food");
+    expect(doc.people[A]!.picks).toContain("Equator Coffees");
     expect(s.businesses[0]!.name).toBe("Mill Valley Pizza");
   });
 
   it("rejects empty, duplicate, too many and rude picks; allows real names with rude letters inside", () => {
     expect(voteInput.safeParse({ deviceId: A, picks: [] }).success).toBe(false);
-    expect(voteInput.safeParse({ deviceId: A, picks: ["Sol Food", "sol food"] }).success).toBe(false);
+    expect(voteInput.safeParse({ deviceId: A, picks: ["Sea Trek", "sea trek"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["A1", "B2", "C3", "D4"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["shit pizza"] }).success).toBe(false);
     expect(voteInput.safeParse({ deviceId: A, picks: ["Bass Pro Shops", "Associated Grocers"] }).success).toBe(true);

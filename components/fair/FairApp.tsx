@@ -332,7 +332,7 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
             className="min-w-0 flex-1"
             label="Type a business"
             icon={<Store />}
-            placeholder="Your favorite spot in Marin"
+            placeholder="Any Marin business"
             autoComplete="off"
             enterKeyHint="done"
             maxLength={40}
@@ -383,8 +383,8 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
         </section>
 
         <section>
-          <SectionLabel>Ideas: popular in Marin</SectionLabel>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Business ideas, tap to add">
+          <SectionLabel>Ideas: cool things in Marin</SectionLabel>
+          <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Business ideas, tap to add">
             {FAIR_IDEAS.map((idea) => {
               const on = has(idea.name);
               return (
@@ -395,13 +395,16 @@ function Vote({ device, progress, person, onBack, onVoted, onError }: Common & {
                   disabled={!on && full}
                   onClick={() => (on ? remove(idea.name) : add(idea.name))}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.92rem] font-bold transition",
+                    "relative flex min-h-[4.75rem] flex-col items-start justify-center rounded-2xl px-3 py-2.5 text-left transition active:scale-[0.98]",
                     "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40",
-                    on ? "bg-navy-900 text-white" : "bg-chip text-navy-800 hover:bg-border",
+                    on ? "bg-navy-900 text-white" : "bg-chip text-navy-900 hover:bg-border",
                   )}
                 >
-                  {on ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-                  {idea.name}
+                  <span className="pr-5 font-display text-[0.95rem] leading-tight font-extrabold">{idea.name}</span>
+                  <span className={cn("mt-0.5 text-xs leading-snug", on ? "text-white/80" : "text-ink-500")}>{idea.kind}</span>
+                  <span className={cn("absolute top-2 right-2", on ? "text-lime-400" : "text-teal-500")} aria-hidden="true">
+                    {on ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
+                  </span>
                 </button>
               );
             })}

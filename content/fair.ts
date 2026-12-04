@@ -26,19 +26,21 @@ export type FairIdea = {
 };
 
 /**
- * Popular Marin spots shown as tap-to-add ideas. People can also type any business,
- * and typed-in names count as votes just the same.
- * TODO(confirm): check these are still open and add or swap any the team prefers.
+ * Ideas people can tap: Marin businesses and the kind of experience they could donate.
+ * People can also type any business; typed-in names count as votes just the same.
+ * TODO(confirm): check each business before the fair and swap in the team's favourites.
  */
 export const FAIR_IDEAS: FairIdea[] = [
-  { name: "Sol Food", kind: "Puerto Rican food · San Rafael", logo: null },
-  { name: "Equator Coffees", kind: "Coffee · Mill Valley", logo: null },
-  { name: "Pizzeria Picco", kind: "Pizza and soft serve · Larkspur", logo: null },
-  { name: "Joe's Taco Lounge", kind: "Tacos · Mill Valley", logo: null },
-  { name: "Gott's Roadside", kind: "Burgers and shakes · Greenbrae", logo: "/businesses/gotts-roadside.png" },
-  { name: "Book Passage", kind: "Bookstore · Corte Madera", logo: null },
-  { name: "Lark Theater", kind: "Movie theater · Larkspur", logo: null },
-  { name: "Brad Gilbert Tennis Nation", kind: "Tennis shop", logo: "/businesses/tennis-nation.png" },
+  { name: "Equator Coffees", kind: "A month of coffee · Mill Valley", logo: null },
+  { name: "Seaplane Adventures", kind: "Scenic seaplane flight · Mill Valley", logo: null },
+  { name: "Flyte Racquet Club", kind: "Pickleball session, gear included", logo: null },
+  { name: "Gravity Vault", kind: "Rock climbing day", logo: null },
+  { name: "Peacock Gap Golf Club", kind: "Tee time for four · San Rafael", logo: null },
+  { name: "Modern Sailing", kind: "Sail on the bay · Sausalito", logo: null },
+  { name: "Sea Trek", kind: "Kayak or paddleboard tour · Sausalito", logo: null },
+  { name: "Live Water Surf Shop", kind: "Surf lesson · Stinson Beach", logo: null },
+  { name: "Five Brooks Ranch", kind: "Trail ride · Point Reyes", logo: null },
+  { name: "Lark Theater", kind: "Private movie screening · Larkspur", logo: null },
 ];
 
 /** How many businesses each person can pick. */

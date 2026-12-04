@@ -12,6 +12,15 @@ export const FAIR_ROUND = "fair-2026-12-test2";
 /** The public address the fair QR codes point to (printed poster, slides). */
 export const FAIR_PUBLIC_URL = "https://outbid-eta.vercel.app/fair";
 
+/** Words on the pitch deck's last slide and the printed poster (kept in one place). */
+export const SCAN_CALL = {
+  eyebrow: "Your turn",
+  title: "Which businesses should we",
+  highlight: "ask?",
+  bodyBefore: "Scan the code to vote on the local businesses we should ask to donate, then try a practice bid against everyone here. Everything we raise goes to",
+  steps: ["Learn what Outbid is (20 seconds)", "Vote: who should we ask?", "Bid on a practice item. No real money"],
+};
+
 export const CHARITY = {
   name: "St. Jude Children's Research Hospital",
   short: "St. Jude",

@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo, QRCode } from "@/components/ui";
-import { CHARITY } from "@/content/fair";
+import { CHARITY, SCAN_CALL } from "@/content/fair";
 import { cn } from "@/lib/cn";
 import { preparePitchDemo } from "@/lib/pitch-demo";
 import {
@@ -590,22 +590,17 @@ function ScanSlide() {
     <Frame className="justify-center">
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
         <div>
-          <Eyebrow>Your turn</Eyebrow>
-          <Title highlight="ask?">Which businesses should we</Title>
+          <Eyebrow>{SCAN_CALL.eyebrow}</Eyebrow>
+          <Title highlight={SCAN_CALL.highlight}>{SCAN_CALL.title}</Title>
           <p className="mt-4 max-w-[40ch] text-xl leading-snug text-ink-500">
-            Scan the code to vote on the local businesses we should ask to donate, then try a practice bid against everyone
-            here. Everything we raise goes to <strong className="text-navy-900">{CHARITY.name}</strong>.
+            {SCAN_CALL.bodyBefore} <strong className="text-navy-900">{CHARITY.name}</strong>.
           </p>
           <ol className="mt-6 space-y-2 font-display text-lg font-bold text-navy-900">
-            <li>
-              <span className="text-teal-500">1.</span> Learn what Outbid is (20 seconds)
-            </li>
-            <li>
-              <span className="text-teal-500">2.</span> Vote: who should we ask?
-            </li>
-            <li>
-              <span className="text-teal-500">3.</span> Bid on a practice item. No real money
-            </li>
+            {SCAN_CALL.steps.map((step, i) => (
+              <li key={step}>
+                <span className="text-teal-500">{i + 1}.</span> {step}
+              </li>
+            ))}
           </ol>
         </div>
         <div className="flex flex-col items-center rounded-[28px] border border-border bg-card px-8 py-7 shadow-xl">

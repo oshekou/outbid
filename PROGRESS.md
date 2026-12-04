@@ -2,6 +2,21 @@
 
 Running log against `BUILD_PLAN.md`. Newest at the top.
 
+## Fair app and story deck (Dec 4)
+
+- **/fair**: QR-code app for the school fair (St. Jude). Name (anything, nickname OK) and
+  student/teacher, vote on up to 3 businesses to ask (+ suggestion), shared practice auction,
+  feedback (rating, would-use, comment). Data is stored in the private Vercel Blob store
+  `outbid-fair` (`BLOB_READ_WRITE_TOKEN`), one JSON file per round (`content/fair.ts` → `FAIR_ROUND`).
+- **/fair/live**: big screen for the table. **/fair/responses**: everyone's answers by name +
+  CSV download, needs the `FAIR_HOST_KEY` env var (not set yet).
+- **/story**: storyboard deck (why St. Jude, how it began, what worked/didn't, what I learned,
+  feedback QR). "Olivia to add" boxes mark personal parts still to write (`content/story.ts`).
+- Pitch deck has a final "Your turn" slide with the /fair QR code.
+- St. Jude is now the charity across the demo.
+- **To do before the fair:** real business list in `content/fair.ts`; set `FAIR_HOST_KEY`;
+  switch `FAIR_ROUND` from `fair-2026-12-test` to a clean name.
+
 ## Demo story is now a guided tour (Nov 30)
 
 - `/demo` walks through the app page by page: the story and "Try it" hint on the left, the live,

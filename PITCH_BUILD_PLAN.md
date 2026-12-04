@@ -219,7 +219,7 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
 | `student-olivia` | Olivia (`DEMO.studentId`) | — |
 | `alert-new-donation` | Olivia | `donateItem(...)` from a new business, e.g. "Tamalpais Taco Truck", "Taco lunch for 8", leaving an **unread** alert |
 | `bidder-jamie` | Jamie (`DEMO.bidderId`) | — |
-| `outbid` | Jamie | Coach Daniels outbids Jamie on `DEMO.bidItemId` (same logic as `rivalBid()` in `components/screens/Demo.tsx`) |
+| `outbid` | Jamie | Bob outbids Jamie on `DEMO.bidItemId` (same logic as `rivalBid()` in `components/screens/Demo.tsx`) |
 | `won-unpaid` | Jamie | Jamie leads the Gott's certificate, `closeAuction()`, then open Jamie's **pending** win; the step's route must use that win's `passToken` (resolve it in the preset and `router.replace` to `/pass/<token>?demo=won-unpaid`, or give the win a fixed demo token) |
 
 - **Small app changes the walkthrough needs:**

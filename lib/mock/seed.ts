@@ -23,10 +23,10 @@ export const DEMO = {
   /** The student we follow through the story. */
   studentSlug: "olivia",
   studentId: "stu-olivia",
-  /** The bidder "you" are in the bidder views. Leads Starbucks for a month until Coach Daniels outbids. */
+  /** The bidder "you" are in the bidder views. Leads Starbucks for a month until Bob outbids. */
   bidderId: "bdr-jamie",
   /** Who outbids you in the demo (screen 10). */
-  rivalBidderId: "bdr-daniels",
+  rivalBidderId: "bdr-bob",
   /** Screen 09/10 item. */
   bidItemId: "itm-starbucks-month",
   /** Screen 06/07/08 item. */
@@ -293,7 +293,7 @@ export function buildSeed(now: Date = new Date()): DB {
     bidder("bdr-jamie", "Jamie T.", "Ross", "+14155550101"),
     bidder("bdr-evan", "Evan W.", "Kentfield", "+14155550102"),
     bidder("bdr-caroline", "Caroline G.", "Larkspur", "+14155550103"),
-    bidder("bdr-daniels", "Coach Daniels", "Mill Valley", "+14155550104"),
+    bidder("bdr-bob", "Bob", "Mill Valley", "+14155550104"),
     bidder("bdr-patel", "Patel family", "San Anselmo", "+14155550105"),
     bidder("bdr-rosa", "Rosa M.", "Corte Madera", "+14155550106"),
   ];
@@ -318,9 +318,9 @@ export function buildSeed(now: Date = new Date()): DB {
   };
   // Screen 09: Caroline $40 (46 min ago), Evan $50 (14 min), Jamie $60 (2 min).
   ladder(DEMO.bidItemId, 2000, 6000, ["bdr-rosa", "bdr-patel", "bdr-caroline", "bdr-evan", "bdr-jamie"], [46, 14, 2]);
-  ladder(DEMO.postItemId, 1500, 5500, ["bdr-caroline", "bdr-patel", "bdr-rosa", "bdr-evan", "bdr-daniels"], [95, 40, 9]);
+  ladder(DEMO.postItemId, 1500, 5500, ["bdr-caroline", "bdr-patel", "bdr-rosa", "bdr-evan", "bdr-bob"], [95, 40, 9]);
   ladder("itm-equator", 4000, 7000, ["bdr-rosa", "bdr-caroline"], [300, 120]);
-  ladder("itm-climb", 8000, 12000, ["bdr-evan", "bdr-daniels", "bdr-patel"], [500, 210, 33]);
+  ladder("itm-climb", 8000, 12000, ["bdr-evan", "bdr-bob", "bdr-patel"], [500, 210, 33]);
   ladder("itm-ifly", 10000, 15000, ["bdr-jamie", "bdr-rosa", "bdr-patel"], [700, 380, 61]);
   ladder("itm-seaplane", 5000, 5000, ["bdr-caroline"], [1440]);
   ladder("itm-flyte", 2500, 7500, ["bdr-evan", "bdr-rosa", "bdr-patel"], [4000, 3000, 2900]);

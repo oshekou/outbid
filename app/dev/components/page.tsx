@@ -268,7 +268,7 @@ export default function ComponentsPage() {
             <Avatar name="Jamie T." tone="lime" />
             <Avatar name="Evan W." tone="sky" />
             <Avatar name="Caroline G." tone="sand" />
-            <Avatar name="Coach Daniels" tone="navy" />
+            <Avatar name="Bob" tone="navy" />
           </div>
         </Section>
 

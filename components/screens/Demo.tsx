@@ -68,7 +68,7 @@ export function Demo() {
     if (item.leadingBidderId !== DEMO.bidderId) await placeBid(item.id, DEMO.bidderId, minimumNextBid(item, a));
     const fresh = (await getItem(item.id))!;
     await placeBid(item.id, DEMO.rivalBidderId, minimumNextBid(fresh, a));
-    toast("Coach Daniels just outbid Jamie. Text sent!");
+    toast("Bob just outbid Jamie. Text sent!");
     router.push(`/a/${A}/items/${item.id}/outbid`);
   }
 

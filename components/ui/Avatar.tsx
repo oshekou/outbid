@@ -10,7 +10,7 @@ const tones: Record<AvatarTone, string> = {
   navy: "bg-navy-900 text-white",
 };
 
-/** "Olivia S." → "OS", "Coach Daniels" → "CD". */
+/** "Olivia S." → "OS", "Bob" → "B". */
 export function initials(name: string) {
   return name
     .replace(/[^\p{L}\s]/gu, "")

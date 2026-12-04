@@ -24,7 +24,7 @@ describe("placeBid", () => {
     expect(r.previousLeaderId).toBe(DEMO.bidderId);
     expect(r.item.currentBidCents).toBe(7000);
     expect(r.item.bidCount).toBe(6);
-    expect((await listBids(DEMO.bidItemId))[0]!.bidderName).toBe("Coach Daniels");
+    expect((await listBids(DEMO.bidItemId))[0]!.bidderName).toBe("Bob");
   });
 
   it("rejects a bid below current + increment", async () => {

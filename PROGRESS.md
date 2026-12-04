@@ -127,7 +127,7 @@ Live at https://outbid-eta.vercel.app (Vercel deploys this branch on every push)
 - `seed.ts` builds the whole DB: 1 auction, 5 teams, 3 squads, 9 participants (8 students + 1 teacher),
   6 businesses, 8 items (6 live, 1 pending, 1 paid), 6 bidders, 40 bids, 4 posts, 7 days of item views,
   1 paid win with a prize pass. Dates are relative to "now" so the auction is always live in the demo.
-- `DEMO` exports the ids and tokens the story uses (Olivia, Jamie the bidder, Coach Daniels the rival,
+- `DEMO` exports the ids and tokens the story uses (Olivia, Jamie the bidder, Bob the rival,
   the business dashboard token, the pass token).
 - `nonprofits.ts`: static charity list for the screen 01 search.
 - Grade teams are computed from the school year (`lib/school-year.ts`): Class of 2027 = seniors

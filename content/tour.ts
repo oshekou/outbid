@@ -15,9 +15,9 @@ export type TourSetup =
   | "donation"
   /** Same, a moment after the screen loads, so the pop-up appears while you watch. */
   | "donation-live"
-  /** Bidding closed, Jamie won the Gott's certificate, not paid yet: open the pass for it. */
+  /** Bidding closed, Jamie won Starbucks for a month, not paid yet: open the pass for it. */
   | "win"
-  /** Jamie has paid: open Gott's Roadside's redeem screen with the pass code filled in. */
+  /** Jamie has paid: open Starbucks's redeem screen with the pass code filled in. */
   | "redeem";
 
 export type TourStep = {
@@ -66,7 +66,7 @@ export const CHAPTERS: TourChapter[] = [
         title: "No limit on what you can raise",
         body: [
           "A bake sale can only earn what a cookie costs. In an auction the price is whatever people will pay to support a student and a good cause.",
-          "This $50 Gott's Roadside gift certificate has already been bid up past what it's worth, and bidding is still open.",
+          "Bids on Starbucks for a month are climbing, and bidding is still open. There's no price tag: it's whatever people will pay.",
         ],
         tryIt: "Look at the bid history at the bottom.",
         as: "Jamie T., bidder",
@@ -233,7 +233,7 @@ export const CHAPTERS: TourChapter[] = [
         id: "bid",
         title: "Bidding on an item",
         body: [
-          "Jamie bids on the $50 Gott's Roadside gift certificate that Olivia secured. One tap on a bid amount does it.",
+          "Jamie bids on Starbucks for a month (a free drink every day), which Olivia secured. One tap on a bid amount does it.",
           "The page shows which student the prize supports, so people bid for the student as much as for the prize.",
         ],
         tryIt: "Scroll down and tap a bid amount.",
@@ -312,11 +312,11 @@ export const CHAPTERS: TourChapter[] = [
         id: "redeem",
         title: "The business redeems the winning bid",
         body: [
-          "Jamie shows the prize pass at Gott's Roadside. Staff scan the QR code or type its 6-character code.",
+          "Jamie shows the prize pass at Starbucks. Staff scan the QR code or type its 6-character code.",
           "The app checks that the prize is paid for and hasn't been used, then marks it redeemed.",
         ],
         tryIt: "Tap “Redeem”.",
-        as: "Gott's Roadside",
+        as: "Starbucks",
         viewer: { role: "business", businessToken: DEMO.redeemBusinessToken },
         phase: "closed",
         src: `/b/${DEMO.redeemBusinessToken}/redeem`,

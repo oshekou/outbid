@@ -54,7 +54,7 @@ export function Me() {
   const alerts = useData(async () => (viewer.studentId ? listStudentAlerts(viewer.studentId) : []), [viewer.studentId]);
   const asks = useData(async () => (viewer.studentId ? listStudentAsks(viewer.studentId) : []), [viewer.studentId]);
   const unread = alerts?.filter((a) => !a.read) ?? [];
-  // Several new bids on one item show as one line: "3 new bids on $50 gift certificate, now $90".
+  // Several new bids on one item show as one line: "3 new bids on Starbucks for a month, now $90".
   const bidCounts = new Map<string, number>();
   for (const a of unread) if (a.kind === "student_bid") bidCounts.set(a.itemId, (bidCounts.get(a.itemId) ?? 0) + 1);
   const shownAlerts = unread.filter(

@@ -23,18 +23,18 @@ export const DEMO = {
   /** The student we follow through the story. */
   studentSlug: "olivia",
   studentId: "stu-olivia",
-  /** The bidder "you" are in the bidder views. Leads the Gott's certificate until Coach Daniels outbids. */
+  /** The bidder "you" are in the bidder views. Leads Starbucks for a month until Coach Daniels outbids. */
   bidderId: "bdr-jamie",
   /** Who outbids you in the demo (screen 10). */
   rivalBidderId: "bdr-daniels",
   /** Screen 09/10 item. */
-  bidItemId: "itm-gotts50",
+  bidItemId: "itm-starbucks-month",
   /** Screen 06/07/08 item. */
   postItemId: "itm-stringing",
   /** Business dashboard for Brad Gilbert Tennis Nation (screen 08). */
   businessToken: "biz_demo_tennis_9f3c1a7e5b2d4c6f8a0b1c2d3e4f5a6b",
-  /** Gott's Roadside: where the demo story's winner redeems the certificate (screen 14). */
-  redeemBusinessToken: "biz_demo_gotts_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
+  /** Starbucks: where the demo story's winner redeems the prize (screen 14). */
+  redeemBusinessToken: "biz_demo_starbucks_4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
   /** Business with the seeded paid win (Blue Fin Burger Bar, fictional), for redeeming passToken. */
   passBusinessToken: "biz_demo_bluefin_6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a",
   /** Prize pass for the paid win (screen 13). */
@@ -151,7 +151,7 @@ export function buildSeed(now: Date = new Date()): DB {
     // The two businesses the demo story follows are real (chosen by the team, Nov 30), with their own
     // logos (public/businesses/); no address on file.
     business("biz-tennis", "Brad Gilbert Tennis Nation", DEMO.businessToken, "(415) 555-0142", null, "stu-olivia", "/businesses/tennis-nation.png"),
-    business("biz-gotts", "Gott's Roadside", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia", "/businesses/gotts-roadside.png"),
+    business("biz-starbucks", "Starbucks", DEMO.redeemBusinessToken, "(415) 555-0168", null, "stu-olivia", null),
     // Fictional background businesses.
     business("biz-redwood", "Redwood Slice Co.", "biz_demo_redwood_5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b", "(415) 555-0145", "12 Magnolia Ave, Larkspur, CA 94939", "stu-noah"),
     business("biz-bluefin", "Blue Fin Burger Bar", DEMO.passBusinessToken, "(415) 555-0163", "6 Harbor Way, Corte Madera, CA 94925", "stu-alvarez"),
@@ -187,12 +187,12 @@ export function buildSeed(now: Date = new Date()): DB {
     }),
     item({
       id: DEMO.bidItemId,
-      businessId: "biz-gotts",
+      businessId: "biz-starbucks",
       studentId: "stu-olivia",
-      title: "$50 gift certificate",
-      description: "A $50 gift certificate to Gott's Roadside.",
-      artIcon: "gift",
-      retailValueCents: 5000,
+      title: "Starbucks for a month",
+      description: "A free drink every day for a month at Starbucks.",
+      artIcon: "coffee",
+      retailValueCents: 15000,
       uses: 1,
       validDays: 90,
       startingBidCents: 2000,
@@ -372,11 +372,11 @@ export function buildSeed(now: Date = new Date()): DB {
       views: 840,
     }),
     post({
-      id: "post-gotts-story",
+      id: "post-starbucks-story",
       itemId: DEMO.bidItemId,
       studentId: "stu-olivia",
       format: "story",
-      caption: "A $50 gift certificate to Gott's Roadside is up for grabs. Bid now, outbid your friends, feed Marin. Link in bio.",
+      caption: "Starbucks for a month (a free drink every day) is up for grabs. Bid now, outbid your friends, and support St. Jude. Link in bio.",
       status: "pending",
       createdAt: iso(t - 3 * HOUR),
     }),
@@ -406,7 +406,7 @@ export function buildSeed(now: Date = new Date()): DB {
       count: isThursday ? 1900 : base,
     });
     itemViews.push({
-      id: `view-gotts-${d}`,
+      id: `view-starbucks-${d}`,
       createdAt: iso(t - d * DAY),
       itemId: DEMO.bidItemId,
       source: "direct",
@@ -458,11 +458,11 @@ export function buildSeed(now: Date = new Date()): DB {
         readAt: iso(t - 9 * DAY),
       },
       {
-        id: "ntf-olivia-gotts",
+        id: "ntf-olivia-starbucks",
         createdAt: iso(t - 8 * DAY),
         kind: "student_donation",
         to: "stu-olivia",
-        payload: { businessName: "Gott's Roadside", itemTitle: "$50 gift certificate", itemId: DEMO.bidItemId, auctionId },
+        payload: { businessName: "Starbucks", itemTitle: "Starbucks for a month", itemId: DEMO.bidItemId, auctionId },
         status: "sent",
         sentAt: iso(t - 8 * DAY),
         readAt: iso(t - 8 * DAY),

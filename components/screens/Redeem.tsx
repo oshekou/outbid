@@ -18,7 +18,7 @@ import {
 } from "@/components/ui";
 import { DataError, getBusinessByToken, lookupPass, redeemPass, type PassDetail } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
-import { money } from "@/lib/format";
+import { itemAt, money } from "@/lib/format";
 import { Screen, useRouteParams } from "./shared";
 
 type BarcodeDetectorLike = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
@@ -174,7 +174,7 @@ export function Redeem() {
               <BusinessLogo name={found.business.name} logo={found.business.logoPath} size="lg" className="absolute top-3 left-3" />
             </ItemArt>
             <h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] text-navy-900">
-              {found.item.title} at {found.business.name}
+              {itemAt(found.item.title, found.business.name)}
             </h2>
             <dl className="divide-y divide-border">
               <Fact icon={<User />} label="Winner" value={found.bidderName} />

@@ -9,7 +9,7 @@ import { money } from "@/lib/format";
 import { useViewer } from "@/lib/session";
 
 /**
- * Pops up "Gott's Roadside donated!" for the student on this device when a business
+ * Pops up "Starbucks donated!" for the student on this device when a business
  * they asked donates (or the item goes live). Testing feedback: the student who asked
  * wants to know the store actually followed through.
  * Only fires inside the student/bidder app (/a/...), not on business or admin screens.

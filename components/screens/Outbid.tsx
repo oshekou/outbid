@@ -12,7 +12,7 @@ import { DataError, getBidder, getItemDetail, isAuctionOpen, lastBidBy, placeBid
 import { useData } from "@/lib/data/hooks";
 import { FEATURE_MAX_BID } from "@/lib/flags";
 import { DEMO } from "@/lib/mock/seed";
-import { money } from "@/lib/format";
+import { itemAt, money } from "@/lib/format";
 import { useViewer } from "@/lib/session";
 import { useRouteParams } from "./shared";
 
@@ -111,7 +111,7 @@ export function Outbid() {
               </IconTile>
               <div className="min-w-0">
                 <h2 className="font-display text-lg leading-tight font-extrabold tracking-[-0.02em]">
-                  {item.title} at {business.name}
+                  {itemAt(item.title, business.name)}
                 </h2>
                 <p className="text-sm text-ink-500">Donated by {business.name}</p>
               </div>

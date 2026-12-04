@@ -105,6 +105,6 @@ describe("student bid alerts", () => {
     await placeBid(DEMO.bidItemId, DEMO.rivalBidderId, 7000);
     const alerts = await listStudentAlerts(DEMO.studentId);
     const bid = alerts.find((x) => x.kind === "student_bid");
-    expect(bid).toMatchObject({ itemId: DEMO.bidItemId, amountCents: 7000, read: false, itemTitle: "$50 gift certificate" });
+    expect(bid).toMatchObject({ itemId: DEMO.bidItemId, amountCents: 7000, read: false, itemTitle: "Starbucks for a month" });
   });
 });

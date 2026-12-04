@@ -44,3 +44,13 @@ export function plural(n: number, one: string, many = `${one}s`) {
 export function sentence(text: string) {
   return /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
 }
+
+/** True when an item's title already names its business ("Starbucks for a month"). */
+export function namesBusiness(title: string, business: string) {
+  return title.toLowerCase().includes(business.toLowerCase());
+}
+
+/** "Dinner for 4 at Blue Fin", but just "Starbucks for a month" (no "at Starbucks" twice). */
+export function itemAt(title: string, business: string) {
+  return namesBusiness(title, business) ? title : `${title} at ${business}`;
+}

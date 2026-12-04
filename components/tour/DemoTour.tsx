@@ -81,7 +81,7 @@ async function donate() {
   });
 }
 
-/** Close bidding with Jamie leading the Gott's certificate; return Jamie's win for it. */
+/** Close bidding with Jamie leading Starbucks for a month; return Jamie's win for it. */
 async function ensureWin(retry = true): Promise<Awaited<ReturnType<typeof listWins>>[number]["win"] | null> {
   const a = await getAuction(DEMO.auctionSlug);
   if (!a) return null;

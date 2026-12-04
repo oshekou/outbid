@@ -19,7 +19,7 @@ import {
 import { getPassDetail, markWinPaid, passCode } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
 import { FEATURE_WALLET } from "@/lib/flags";
-import { money } from "@/lib/format";
+import { itemAt, money, namesBusiness } from "@/lib/format";
 import { Screen, useRouteParams } from "./shared";
 
 const fmtDate = (d: string) =>
@@ -49,7 +49,7 @@ export function PrizePass() {
             You <span className="text-lime-400">won!</span>
           </h1>
           <HeaderSubtitle className="max-w-none">
-            {item.title} at {business.name} is yours for {money(win.amountCents)}. One last step.
+            {itemAt(item.title, business.name)} is yours for {money(win.amountCents)}. One last step.
           </HeaderSubtitle>
         </GradientHeader>
         <PageBody>
@@ -110,7 +110,14 @@ export function PrizePass() {
           You <span className="text-lime-400">won!</span>
         </h1>
         <p className="mx-auto max-w-[32ch] text-center text-lg leading-snug">
-          {item.title} at <strong className="text-lime-400">{business.name}</strong> is yours! Winning bid{" "}
+          {namesBusiness(item.title, business.name) ? (
+            <strong className="text-lime-400">{item.title}</strong>
+          ) : (
+            <>
+              {item.title} at <strong className="text-lime-400">{business.name}</strong>
+            </>
+          )}{" "}
+          is yours! Winning bid{" "}
           {money(win.amountCents)}. Every dollar goes to the {auction.nonprofitName}.
         </p>
       </GradientHeader>

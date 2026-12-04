@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 type Crumb = { label: string; href: string };
 
 /**
- * "Demo › Auction › $50 gift certificate" at the top of every app screen, so people can step back
+ * "Demo › Auction › Starbucks for a month" at the top of every app screen, so people can step back
  * to where they came from. Built from the route; names (items, businesses, teams) come from
  * the demo data. Hidden on the home page, /demo itself and inside the pitch deck's and tour's phones.
  */

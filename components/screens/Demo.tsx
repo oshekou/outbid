@@ -91,7 +91,7 @@ export function Demo() {
     go(AS_OLIVIA, `/a/${A}/me`);
   }
 
-  /** Step 9: show Olivia the bids coming in on the Gott's certificate she secured. */
+  /** Step 9: show Olivia the bids coming in on Starbucks for a month, which she secured. */
   async function bidAlerts() {
     const a = await openAuction();
     if (!a) return;
@@ -105,7 +105,7 @@ export function Demo() {
     go(AS_OLIVIA, `/a/${A}/me`);
   }
 
-  /** Close bidding with Jamie leading the Gott's certificate, and return Jamie's win for it. */
+  /** Close bidding with Jamie leading Starbucks for a month, and return Jamie's win for it. */
   async function ensureWin() {
     const a = await getAuction(A);
     if (!a) return null;
@@ -115,13 +115,13 @@ export function Demo() {
       await closeAuction(a.id);
     }
     const win = (await listWins(a.id)).find((w) => w.item.id === DEMO.bidItemId && w.win.bidderId === DEMO.bidderId);
-    if (!win) toast("Someone else won the gift certificate. Reset the demo first.", "error");
+    if (!win) toast("Someone else won Starbucks for a month. Reset the demo first.", "error");
     return win?.win ?? null;
   }
 
   async function winBid() {
     if (!(await ensureWin())) return;
-    toast("Bidding closed. Jamie won the $50 Gott's gift certificate!");
+    toast("Bidding closed. Jamie won Starbucks for a month!");
     go(AS_JAMIE, `/a/${A}/me`);
   }
 
@@ -161,11 +161,11 @@ export function Demo() {
       title: "3 · The bidder",
       steps: [
         { who: "Bidder", title: "Sign up to bid (tap a bid amount)", action: () => go({ role: "bidder", bidderId: null }, `/a/${A}/items/${DEMO.bidItemId}`) },
-        { who: "Bidder", title: "Bid on a $50 Gott's Roadside gift certificate", action: () => go(AS_JAMIE, `/a/${A}/items/${DEMO.bidItemId}`) },
+        { who: "Bidder", title: "Bid on Starbucks for a month", action: () => go(AS_JAMIE, `/a/${A}/items/${DEMO.bidItemId}`) },
         { who: "Student", title: "Watch the bids come in", action: bidAlerts },
         { who: "Bidder", title: "Win the bid", action: winBid },
         { who: "Bidder", title: "Pay the charity, get the prize pass", action: payAndPass },
-        { who: "Business", title: "Redeem the prize at Gott's Roadside", action: redeemAtBusiness },
+        { who: "Business", title: "Redeem the prize at Starbucks", action: redeemAtBusiness },
       ],
     },
   ];

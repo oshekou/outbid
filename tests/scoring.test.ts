@@ -10,7 +10,7 @@ const pts = (id: string) => scores.find((s) => s.studentId === id)!.points;
 
 describe("student scores", () => {
   it("counts approved items and the bids on them", () => {
-    // Olivia secured racquet stringing (5 bids) and the Gott's certificate (5 bids).
+    // Olivia secured racquet stringing (5 bids) and Starbucks for a month (5 bids).
     expect(pts("stu-olivia")).toBe(2 * ITEM_POINTS + 10 * BID_POINTS);
     // Maya: coffee, 4 bids.
     expect(pts("stu-maya")).toBe(ITEM_POINTS + 4 * BID_POINTS);

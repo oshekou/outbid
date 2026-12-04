@@ -37,7 +37,7 @@ import {
   recordItemView,
 } from "@/lib/data";
 import { useData } from "@/lib/data/hooks";
-import { money, plural, timeAgo, timeLeft } from "@/lib/format";
+import { money, namesBusiness, plural, timeAgo, timeLeft } from "@/lib/format";
 import { useViewer } from "@/lib/session";
 import { BidderSignIn } from "./BidderSignIn";
 import { Amount, Screen, useRouteParams } from "./shared";
@@ -110,9 +110,15 @@ export function ItemDetail() {
   return (
     <Screen>
       <GradientHeader eyebrow={auction.name} divider back={`/a/${slug}`}>
-        <Headline className="text-[2rem]" highlight={business.name} breakBeforeHighlight>
-          {item.title} at
-        </Headline>
+        {namesBusiness(item.title, business.name) ? (
+          <Headline className="text-[2rem]" highlight={item.title.split(" ").slice(-1)[0]}>
+            {item.title.split(" ").slice(0, -1).join(" ")}
+          </Headline>
+        ) : (
+          <Headline className="text-[2rem]" highlight={business.name} breakBeforeHighlight>
+            {item.title} at
+          </Headline>
+        )}
         <HeaderSubtitle className="max-w-none">
           Donated by {business.name}
           {student ? (

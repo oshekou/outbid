@@ -24,7 +24,7 @@ export const chapter1 = {
   title: "Why",
   highlight: "St. Jude.",
   stJude: CHARITY.about,
-  myReason: { todo: "Why St. Jude matters to you: a person, a moment, or why you chose them for Outbid." } as Text,
+  myReason: { text: "I became involved because cancer is something a family member of mine struggles with." } as Text,
   background: [
     { todo: "A sentence or two about you: your school, your grade, what you're into." } as Text,
     {

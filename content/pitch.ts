@@ -141,7 +141,7 @@ export const insights: Insight[] = [
   },
   {
     kind: "Leadership",
-    headline: "The app can't do the pitch for them. It has to build their confidence.",
+    headline: "The app can't do the pitch for them.",
     usedToThink: "the hardest part was building the app, and that businesses would just get why to join.",
     learned:
       "the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store.",

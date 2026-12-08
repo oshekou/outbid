@@ -173,7 +173,7 @@ Use this copy as written unless the user edits it. Items marked **[confirm]** ar
    - *I used to think* people would bid because they wanted the items.
    - *I learned* they bid to support the community and the students, more than for the item itself.
    - *So I changed* the product to centre on the kids behind each item. → links to steps 10, 11
-2. **Insight 2 (leadership): "The app can't do the pitch for them. It has to build their confidence."**
+2. **Insight 2 (leadership): "The app can't do the pitch for them."**
    - *I used to think* the hardest part was building the app, and that businesses would just get why to join.
    - *I learned* the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store. "It's not as easy as giving them a QR code and walking out the door."
    - *So I changed* the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs. → links to steps 3, 4, 6

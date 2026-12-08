@@ -61,11 +61,11 @@ export const challenge = {
 
 export const testing = {
   intro:
-    "I built a clickable prototype and tested it with my younger cousin and brother (the students who'd do the asking), my dad and mom (the families who'd bid), and three local businesses: Focaccia Bakery, Flyte Racquet Club and Brad Gilbert Tennis Nation.",
+    "I built a clickable prototype and tested it with my younger cousin and brother (the students who'd do the asking), my dad and mom (the families who'd bid), and 2 local businesses: Flyte Racquet Club and Brad Gilbert Tennis Nation.",
   panel: [
     { who: "Cousin and brother", role: "Students who'd ask" },
     { who: "Dad and mom", role: "Families who'd bid" },
-    { who: "Focaccia Bakery · Flyte Racquet Club · Brad Gilbert Tennis Nation", role: "Local businesses" },
+    { who: "Flyte Racquet Club · Brad Gilbert Tennis Nation", role: "Local businesses" },
   ],
 };
 
@@ -163,7 +163,7 @@ export const insights: Insight[] = [
 export const next = {
   title: "What comes",
   highlight: "next.",
-  already: "3 local businesses have said yes to donating, and students are excited to take part.",
+  already: "2 local businesses have said yes to donating, and students are excited to take part.",
   steps: [
     {
       head: "Field test",

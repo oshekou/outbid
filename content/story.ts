@@ -46,7 +46,7 @@ export const chapter2 = {
     { when: "The idea", what: "A silent auction run by students, where winners pay the charity directly through Every.org." },
     { when: "The plan", what: "A full build plan and 14 screen designs: students, businesses, bidders and organizers." },
     { when: "Mid-November", what: "A clickable prototype on the web: every screen working on a phone, with demo data." },
-    { when: "Late November", what: "Testing with my family and three local businesses. Their feedback changed five screens." },
+    { when: "Late November", what: "Testing with my family and 2 local businesses. Their feedback changed five screens." },
     { when: "December", what: `St. Jude became the cause, and I built this fair app to hear from students and teachers.` },
   ],
 };
@@ -58,7 +58,7 @@ export const chapter3 = {
   highlight: "didn't.",
   worked: [
     "Building something people could actually try. A working prototype got much better feedback than a description.",
-    "Testing with real people. My cousin, brother, mom, dad and three businesses changed five screens.",
+    "Testing with real people. My cousin, brother, mom, dad and 2 local businesses changed five screens.",
     `Asking local businesses. ${next.already}`,
     "Partnering on the money. Winners pay the charity directly through Every.org, so nobody at school handles it.",
   ],

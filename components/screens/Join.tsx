@@ -162,7 +162,7 @@ export function Join() {
             </SecondaryButton>
           </div>
 
-          <Callout>Ask businesses together: going in pairs makes it easier, and every point counts for your squad and your class.</Callout>
+          <Callout>Ask businesses together: going with friends makes it easier, and every point counts for your squad and your class.</Callout>
 
           <button
             type="button"

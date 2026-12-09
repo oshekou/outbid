@@ -27,9 +27,6 @@ export const chapter1 = {
   myReason: { text: "I became involved because cancer is something a family member of mine struggles with. I want to help my school and community build a relationship with St. Jude, which treats kids for free." } as Text,
   background: [
     { todo: "A sentence or two about you: your school, your grade, what you're into." } as Text,
-    {
-      text: "I'd already built a product called Netty Miracles on the Every.org platform, so I knew how to send donations straight to a charity.",
-    } as Text,
     { todo: "Any other experience that led here (fundraisers you've been part of, why you care about giving)." } as Text,
   ],
 };
@@ -65,7 +62,7 @@ export const chapter3 = {
   didnt: [
     "My first web version was long pages that didn't feel like an app. I rebuilt it to look and scroll like a phone.",
     "I assumed people would bid for the items. They bid for the kids, so every item now shows the student behind it.",
-    "I assumed a QR code was enough. Walking into a store to ask is intimidating, so students now get a cheat sheet and go in pairs.",
+    "I assumed a QR code was enough. Walking into a store to ask is intimidating, so students now get a cheat sheet and go with friends.",
     "I assumed businesses would just get it. They need reasons, so the page they land on explains what they get.",
   ],
   personal: { todo: "Optional: a moment that was hard or surprising for you, in your own words." } as Text,

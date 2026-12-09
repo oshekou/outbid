@@ -84,7 +84,7 @@ export const bidding = {
     },
     {
       tag: "What I learned",
-      heard: "my dad said bidding was straightforward, but people may want to support a friend more than win an item.",
+      heard: "the overall consensus was that bidding was straightforward, but people may want to support a friend more than win an item.",
       changed: "every item shows the student who secured it, their grade and their points.",
       screen: { src: `/a/${A}/items/${DEMO.bidItemId}`, label: "The student behind the item" },
     },
@@ -100,7 +100,7 @@ export const asking = {
     {
       heard:
         "my younger cousin said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say.",
-      changed: "a 3-point cheat sheet and tips on every ask card, and the app encourages going in pairs.",
+      changed: "a 3-point cheat sheet and tips on every ask card, and the app encourages going with friends.",
       screen: { src: `/a/${A}/ask?tips=open`, label: "Ask card + tips" },
     },
     {
@@ -143,10 +143,10 @@ export const insights: Insight[] = [
     headline: "The app can't do the pitch for them.",
     usedToThink: "the hardest part was building the app, and that businesses would just get why to join.",
     learned:
-      "the hardest part is getting teens to want to fundraise, and to feel brave enough to walk into a store.",
+      "the hardest part is getting people to want to fundraise, and to feel brave enough to walk into a store.",
     quote: "It's not as easy as giving them a QR code and walking out the door.",
     changed:
-      "the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going in pairs.",
+      "the app's job: give students a framework (a cheat sheet, a page that backs up their pitch, proof when it works), and encourage going with friends.",
     seeSlide: 3,
   },
   {
@@ -154,7 +154,7 @@ export const insights: Insight[] = [
     headline: "Remove the money, and more people can fundraise.",
     usedToThink: "fundraising meant handling money.",
     learned:
-      "I could partner instead: Every.org sends the money straight to the charity. I'd already worked with Every.org on a previous product, Netty Miracles.",
+      "I could partner instead: Every.org sends the money straight to the charity.",
     changed: "making that step seamless made it much easier for people to go out and raise money.",
   },
 ];
@@ -176,8 +176,8 @@ export const next = {
   ],
   questions: [
     "Will Every.org's automatic tax receipt work for an auction win, where the winner gets something back?",
-    "How should I support students going in pairs, for example by sharing credit?",
-    "Should families be able to give directly to support a student, without bidding on an item?",
+    "How should I support people going with friends, for example by sharing credit?",
+    "What would you recommend for the number of CE hours a student earns for each business they sign up?",
   ],
   demoHref: "/demo",
 };

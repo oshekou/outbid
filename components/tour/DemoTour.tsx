@@ -71,13 +71,13 @@ async function donate() {
   const a = await getAuction(DEMO.auctionSlug);
   if (!a) return;
   await donateItem(a.id, DEMO.studentId, {
-    businessName: "Corte Madera Creamery",
-    title: "Ice cream party for 6",
+    businessName: "Peacock Gap Golf Club",
+    title: "Tee time",
     retailValueCents: 6000,
     uses: 1,
     validDays: 90,
-    description: "Six scoops, six toppings, one very happy table.",
-    phone: "(415) 555-0150",
+    description: "A tee time at Peacock Gap Golf Club in San Rafael.",
+    phone: "(415) 555-0145",
   });
 }
 

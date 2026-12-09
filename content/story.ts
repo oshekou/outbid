@@ -58,7 +58,7 @@ export const chapter3 = {
   highlight: "didn't.",
   worked: [
     "Building something people could actually try. A working prototype got much better feedback than a description.",
-    "Testing with real people. My cousin, brother, mom, dad and 2 local businesses changed five screens.",
+    "Testing with real people. My cousin, mom, dad and 2 local businesses changed five screens.",
     `Asking local businesses. ${next.already}`,
     "Partnering on the money. Winners pay the charity directly through Every.org, so nobody at school handles it.",
   ],

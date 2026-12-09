@@ -24,9 +24,9 @@ export type LiveScreen = {
   label: string;
 };
 
-/** "I heard → so I changed": one per screen that testing changed. */
+/** One per screen that testing changed. `tag` is the small label above the card, if any. */
 export type Change = {
-  who: string;
+  tag?: string;
   heard: string;
   changed: string;
   screen: LiveScreen;
@@ -43,7 +43,7 @@ export const challenge = {
   title: "The",
   highlight: "challenge.",
   statement:
-    "Teenagers want to raise money for causes they care about, but getting started is hard. You need a good idea, you have to handle money, and it's tough to get people beyond your friends involved.",
+    "People want to raise money for causes they care about, but getting started is hard. You need a good idea, you have to handle money, and it's tough to get people beyond your friends involved.",
   howMightWe:
     "make it easy for students to run a fundraiser that brings in their whole community (school, families and local businesses) without anyone having to handle money?",
   affects: [
@@ -61,9 +61,9 @@ export const challenge = {
 
 export const testing = {
   intro:
-    "I built a clickable prototype and tested it with my younger cousin and brother (the students who'd do the asking), my dad and mom (the families who'd bid), and 2 local businesses: Flyte Racquet Club and Brad Gilbert Tennis Nation.",
+    "I built a clickable prototype and tested it with my younger cousin (the student who'd do the asking), my dad and mom (the families who'd bid), and 2 local businesses: Flyte Racquet Club and Brad Gilbert Tennis Nation.",
   panel: [
-    { who: "Cousin and brother", role: "Students who'd ask" },
+    { who: "Cousin", role: "Student who'd ask" },
     { who: "Dad and mom", role: "Families who'd bid" },
     { who: "Flyte Racquet Club · Brad Gilbert Tennis Nation", role: "Local businesses" },
   ],
@@ -71,46 +71,45 @@ export const testing = {
 
 /** Design thinking, part 1: bidding (the parents' feedback). Leads into Insight 1. */
 export const bidding = {
-  title: "How families",
+  title: "How people",
   highlight: "bid.",
+  labels: { heard: "I heard", changed: "So I changed" },
   changes: [
     {
-      who: "Mom and dad",
+      tag: "What I learned",
       heard:
-        "my parents said they might not want any particular item or restaurant, but they'd bid to support the kid behind it.",
+        "adults said they might not want any particular item or restaurant, but they'd bid to support the kid behind it.",
       changed: "you can now browse by student.",
       screen: { src: `/a/${A}?view=students`, label: "Browse by student" },
     },
     {
-      who: "Dad",
-      heard: "my dad said bidding was straightforward, but people may want to support a kid more than win an item.",
+      tag: "What I learned",
+      heard: "my dad said bidding was straightforward, but people may want to support a friend more than win an item.",
       changed: "every item shows the student who secured it, their grade and their points.",
       screen: { src: `/a/${A}/items/${DEMO.bidItemId}`, label: "The student behind the item" },
     },
   ] satisfies Change[],
 };
 
-/** Design thinking, part 2: asking a business (the cousin's and brother's feedback). */
+/** Design thinking, part 2: asking a business (the cousin's feedback). */
 export const asking = {
   title: "How students",
   highlight: "ask.",
+  labels: { heard: "Problem", changed: "Solution" },
   changes: [
     {
-      who: "Cousin and brother",
       heard:
-        "my younger cousin and brother said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say.",
+        "my younger cousin said walking into a restaurant to ask is intimidating: people are listening and it's easy to forget what to say.",
       changed: "a 3-point cheat sheet and tips on every ask card, and the app encourages going in pairs.",
       screen: { src: `/a/${A}/ask?tips=open`, label: "Ask card + tips" },
     },
     {
-      who: "Cousin and brother",
       heard: "“doing good” alone won't convince a business owner.",
       changed:
         "the page the business lands on now explains why it matters and what they get, so the student doesn't have to say it all out loud.",
       screen: { src: `/give/${A}/${DEMO.studentSlug}`, label: "What the business sees" },
     },
     {
-      who: "Cousin and brother",
       heard: "the student who asked would want to know the store actually followed through.",
       changed: "an alert the moment the business donates, and a \u201cMy asks\u201d list.",
       screen: { src: `/a/${A}/me`, label: "Student alerts" },

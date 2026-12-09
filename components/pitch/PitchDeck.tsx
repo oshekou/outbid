@@ -328,16 +328,16 @@ function LiveModal({ screen, onClose }: { screen: LiveScreen | null; onClose: ()
   );
 }
 
-function ChangeCallout({ change, compact }: { change: Change; compact?: boolean }) {
+function ChangeCallout({ change, labels, compact }: { change: Change; labels: { heard: string; changed: string }; compact?: boolean }) {
   const text = compact ? "text-[0.95rem]" : "text-[1.05rem]";
   return (
     <div className={cn("rounded-card border-[1.5px] border-lime-400 bg-lime-50", compact ? "px-4 py-3" : "px-5 py-4")}>
-      <p className="font-display text-xs font-bold tracking-[0.12em] text-ink-500 uppercase">Feedback from: {change.who}</p>
-      <p className={cn("mt-1.5 leading-snug text-navy-900", text)}>
-        <span className="font-display font-extrabold text-green-700">I heard:</span> {change.heard}
+      {change.tag ? <p className="mb-1.5 font-display text-xs font-bold tracking-[0.12em] text-ink-500 uppercase">{change.tag}</p> : null}
+      <p className={cn("leading-snug text-navy-900", text)}>
+        <span className="font-display font-extrabold text-green-700">{labels.heard}:</span> {change.heard}
       </p>
       <p className={cn("mt-2 leading-snug text-navy-900", text)}>
-        <span className="font-display font-extrabold text-teal-500">So I changed:</span> {change.changed}
+        <span className="font-display font-extrabold text-teal-500">{labels.changed}:</span> {change.changed}
       </p>
     </div>
   );
@@ -429,12 +429,12 @@ function DesignSlide({ ctx, part, showPanel }: { ctx: SlideCtx; part: typeof bid
           three || ctx.mode === "stack" ? (
             <div key={c.screen.src} className="flex flex-col gap-4">
               <Phone screen={c.screen} ctx={ctx} height={phoneH} />
-              <ChangeCallout change={c} compact={three} />
+              <ChangeCallout change={c} labels={part.labels} compact={three} />
             </div>
           ) : (
             <div key={c.screen.src} className="flex items-center gap-5">
               <Phone screen={c.screen} ctx={ctx} height={phoneH} />
-              <ChangeCallout change={c} />
+              <ChangeCallout change={c} labels={part.labels} />
             </div>
           ),
         )}
